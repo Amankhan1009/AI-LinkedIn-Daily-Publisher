@@ -1,18 +1,16 @@
 # Current Work
 
-- **Working On:** Milestone 3 — Research & Deduplication Pipeline
-- **Why:** Enable grounded, fresh AI topic discovery using Tavily Search + arXiv API, and prevent duplicate topics using Gemini embeddings (`text-embedding-004`) + Neon `pgvector` cosine similarity.
-- **Completed in Previous Milestone (M2):**
-  - Installed `psycopg[binary]` and `pgvector`.
-  - Verified `pytest -v` (`5 passed in 0.07s`).
-  - Applied `schema.sql` and seeded 19 AI categories in live Neon PostgreSQL.
-- **Exact Current Task:** Create `src/research/` modules (`category_selector.py`, `tavily_client.py`, `arxiv_client.py`, `deduplicator.py`) and `tests/test_research.py`.
+- **Working On:** Milestone 4 — Content Generation & Quality Control Gate
+- **Why:** Turn verified research sources into natural, human-like LinkedIn posts (using Gemini 2.5 Flash with Groq `openai/gpt-oss-120b` fallback) and block hallucinations, broken links, or AI clichés before publishing.
+- **Completed in Previous Milestone (M3):**
+  - Installed `httpx` and `google-genai`.
+  - Implemented `models.py`, `category_selector.py`, `tavily_client.py`, `arxiv_client.py`, `deduplicator.py`, and `tests/test_research.py`.
+  - Verified `pytest -v` (`10 passed in 0.34s`).
+- **Exact Current Task:** Push M3 to GitHub, then create `src/generation/` and `tests/test_generation.py`.
 - **Files to Create / Modify:**
-  - `pyproject.toml` (add `httpx`, `google-genai`), `src/research/__init__.py`, `src/research/category_selector.py`, `src/research/tavily_client.py`, `src/research/arxiv_client.py`, `src/research/deduplicator.py`, `tests/test_research.py`
+  - `pyproject.toml` (add `groq`), `src/generation/__init__.py`, `src/generation/models.py`, `src/generation/llm_router.py`, `src/generation/prompts.py`, `src/generation/generator.py`, `src/generation/quality_gate.py`, `tests/test_generation.py`
 - **Commands Executed (Last Verified):**
-  - `pytest -v`: `5 passed in 0.07s`
-  - Neon DB init: `Seeded 19 categories`
-  - `git push origin main`: `f6cec61` (`README.md` + `docs/`)
+  - `pytest -v`: `10 passed in 0.34s`
 - **Errors / Issues:** None.
-- **Next Action:** Push M2 code (`pyproject.toml`, `src/db/`, `tests/test_db_repository.py`, updated `docs/`), then build and test Milestone 3.
-- **Do NOT Do Yet:** Do not start Milestone 4 (LLM Content Generation) until Milestone 3 tests pass.
+- **Next Action:** Push M3, create M4 files, and run `pip install -e ".[dev]"` + `pytest -v`.
+- **Do NOT Do Yet:** Do not start Milestone 5 (LinkedIn API & Mobile OAuth) until Milestone 4 tests pass.

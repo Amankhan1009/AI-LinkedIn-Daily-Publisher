@@ -1,5 +1,10 @@
 # Changelog
 
+## [2026-12-08] — Milestone 3 Verified
+- **Changed:** Added `src/research/` modules and `tests/test_research.py`; verified `10 passed in 0.34s`; updated `docs/progress/`.
+- **Why:** Complete live AI research and `pgvector` duplicate detection before content generation.
+- **Files Affected:** `pyproject.toml`, `src/research/*`, `tests/test_research.py`, `docs/progress/*`
+
 ## [2026-12-08] — Milestone 2 Verified & Neon Seeded
 - **Changed:** Verified M2 `pytest -v` (`5 passed`), applied `schema.sql` to Neon PostgreSQL, seeded 19 AI categories, and updated `docs/progress/`.
 - **Why:** Complete database persistence layer before building research & deduplication.

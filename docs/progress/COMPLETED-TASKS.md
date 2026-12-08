@@ -1,5 +1,10 @@
 # Completed Tasks
 
+## 2026-12-08 — Milestone 3 Verified
+- **M3-T1 (Research Clients):** Built `category_selector.py`, `tavily_client.py`, and `arxiv_client.py`.
+- **M3-T2 (Semantic Deduplication):** Built `deduplicator.py` using Gemini `text-embedding-004` + Neon `pgvector`.
+- **M3-T3 (Verification):** Installed `httpx` and `google-genai`; ran `pytest -v` (`10 passed in 0.34s`).
+
 ## 2026-12-08 — Milestone 2 Verified & Seeded
 - **M2-T1 (Schema & Packaging):** Created `README.md`, updated `pyproject.toml` with `psycopg[binary]` and `pgvector`, and wrote `src/db/schema.sql`, `connection.py`, `repository.py`.
 - **M2-T2 (Offline Tests):** Ran `pytest -v` (`5 passed in 0.07s`).
