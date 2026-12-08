@@ -4,7 +4,7 @@
 - [x] **M2:** Neon PostgreSQL Database & `pgvector` Schema *(Verified: `5/5` tests passing, live Neon seeded with 19 categories)*
 - [x] **M3:** Research & Deduplication Pipeline *(Verified: `10/10` tests passing)*
 - [x] **M4:** Content Generation & Quality Control Gate *(Verified: `14/14` tests passing)*
-- [ ] **M5:** LinkedIn OAuth & Mobile Callback Service (Render Free Tier) *(In Progress)*
-- [ ] **M6:** End-to-End Pipeline & Telegram Alerts
+- [x] **M5:** LinkedIn OAuth & Mobile Callback Service (Render Free Tier) *(Verified: `18/18` tests passing)*
+- [ ] **M6:** End-to-End Pipeline & Telegram Alerts *(In Progress)*
 - [ ] **M7:** Daily IST Automation (GitHub Actions + `cron-job.org`)
 - [ ] **M8:** Optional Streamlit Dashboard

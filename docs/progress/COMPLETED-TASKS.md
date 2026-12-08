@@ -1,5 +1,10 @@
 # Completed Tasks
 
+## 2026-12-08 — Milestone 5 Verified
+- **M5-T1 (Telegram Notifier):** Built `src/utils/telegram_notifier.py` for expiry warnings and failure alerts.
+- **M5-T2 (LinkedIn & Mobile OAuth):** Built `src/publishing/linkedin_client.py` (`/rest/posts`) and `src/publishing/oauth_server.py` (FastAPI with HMAC `state`).
+- **M5-T3 (Verification):** Installed `fastapi` and `uvicorn`; ran `pytest -v` (`18 passed in 0.30s`).
+
 ## 2026-12-08 — Milestone 4 Verified
 - **M4-T1 (LLM Router):** Built `llm_router.py` with Gemini 2.5 Flash primary and Groq `openai/gpt-oss-120b` fallback.
 - **M4-T2 (Generation & QC):** Built `prompts.py`, `generator.py`, and `quality_gate.py` (deterministic + Critic gate).

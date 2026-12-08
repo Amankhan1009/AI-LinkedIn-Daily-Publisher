@@ -1,0 +1,79 @@
+"""Offline unit tests for Milestone 5 LinkedIn publishing, OAuth security, and Telegram alerts."""
+
+from datetime import datetime, timedelta, timezone
+from unittest.mock import MagicMock, patch
+import pytest
+from src.publishing.linkedin_client import LinkedInPublisher, LinkedInTokenExpiredError
+from src.publishing.oauth_server import sign_state, verify_state
+from src.utils.security import encrypt_token, generate_fernet_key
+from src.utils.telegram_notifier import TelegramNotifier
+
+
+def test_oauth_state_sign_and_verify() -> None:
+    secret = "my-oauth-secret"
+    state = sign_state(secret)
+    assert verify_state(state, secret) is True
+    assert verify_state(state + "tamper", secret) is False
+
+
+def test_linkedin_publisher_posts_with_required_headers() -> None:
+    key = generate_fernet_key()
+    encrypted = encrypt_token("live-token-123", key)
+
+    mock_repo = MagicMock()
+    mock_repo.get_oauth_token.return_value = {
+        "member_urn": "urn:li:person:abc123",
+        "encrypted_access_token": encrypted,
+        "expires_at": datetime.now(timezone.utc) + timedelta(days=30),
+    }
+
+    mock_resp = MagicMock()
+    mock_resp.status_code = 201
+    mock_resp.headers = {"x-restli-id": "urn:li:share:999888"}
+    mock_resp.raise_for_status.return_value = None
+
+    with (
+        patch("src.publishing.linkedin_client.get_settings") as mock_settings,
+        patch("src.publishing.linkedin_client.httpx.Client") as mock_client_cls,
+    ):
+        mock_settings.return_value.token_encryption_key = key
+        mock_http = mock_client_cls.return_value.__enter__.return_value
+        mock_http.post.return_value = mock_resp
+
+        urn = LinkedInPublisher().publish_post(mock_repo, "Hello AI world!")
+
+    assert urn == "urn:li:share:999888"
+    call_kwargs = mock_http.post.call_args.kwargs
+    assert call_kwargs["headers"]["X-Restli-Protocol-Version"] == "2.0.0"
+    assert call_kwargs["json"]["commentary"] == "Hello AI world!"
+
+
+def test_linkedin_publisher_rejects_expired_token() -> None:
+    mock_repo = MagicMock()
+    mock_repo.get_oauth_token.return_value = {
+        "member_urn": "urn:li:person:abc123",
+        "encrypted_access_token": "encrypted",
+        "expires_at": datetime.now(timezone.utc) - timedelta(days=1),
+    }
+
+    with pytest.raises(LinkedInTokenExpiredError):
+        LinkedInPublisher().publish_post(mock_repo, "Test post")
+
+
+def test_telegram_notifier_sends_expiry_alert() -> None:
+    mock_resp = MagicMock()
+    mock_resp.raise_for_status.return_value = None
+
+    with patch("src.utils.telegram_notifier.httpx.Client") as mock_client_cls:
+        mock_http = mock_client_cls.return_value.__enter__.return_value
+        mock_http.post.return_value = mock_resp
+
+        sent = TelegramNotifier(bot_token="bot123", chat_id="chat456").send_token_expiry_alert(
+            days_left=7,
+            mobile_login_url="https://example.onrender.com/auth/linkedin/login?key=secret",
+        )
+
+    assert sent is True
+    payload = mock_http.post.call_args.kwargs["json"]
+    assert "7 day(s)" in payload["text"]
+    assert "example.onrender.com" in payload["text"]

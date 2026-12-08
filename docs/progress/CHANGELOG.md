@@ -1,5 +1,10 @@
 # Changelog
 
+## [2026-12-08] — Milestone 5 Verified
+- **Changed:** Added `src/publishing/*`, `src/utils/telegram_notifier.py`, and `tests/test_publishing.py`; verified `18 passed in 0.30s`.
+- **Why:** Complete official LinkedIn publishing, Telegram alerts, and mobile-friendly OAuth renewal.
+- **Files Affected:** `pyproject.toml`, `src/publishing/*`, `src/utils/telegram_notifier.py`, `tests/test_publishing.py`, `docs/progress/*`
+
 ## [2026-12-08] — Milestone 4 Verified
 - **Changed:** Added `src/generation/` modules, `tests/test_generation.py`, and renamed `models.py` to `schemas.py`; verified `14 passed in 0.24s`.
 - **Why:** Complete AI post writing, Groq fallback, and quality/fact-check gate.

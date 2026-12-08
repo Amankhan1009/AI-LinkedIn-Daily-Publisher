@@ -1,17 +1,16 @@
 # Current Work
 
-- **Working On:** Milestone 5 — LinkedIn Posts API & Mobile OAuth Service (Render Free Tier)
-- **Why:** Enable official LinkedIn publishing (`POST /rest/posts`), Telegram Bot notifications, and one-tap mobile browser OAuth re-authentication every 60 days without needing a laptop.
-- **Completed in Previous Milestone (M4):**
-  - Installed `groq` SDK.
-  - Renamed `models.py` to `schemas.py` across `src/research/` and `src/generation/`.
-  - Implemented `llm_router.py` (Gemini 2.5 Flash + Groq `openai/gpt-oss-120b`), `prompts.py`, `generator.py`, `quality_gate.py`, and `tests/test_generation.py`.
-  - Verified `pytest -v` (`14 passed in 0.24s`).
-- **Exact Current Task:** Push M4 to GitHub, then create `src/publishing/` and `src/utils/telegram_notifier.py`.
+- **Working On:** Milestone 6 — End-to-End Pipeline (`src/main.py`) & First Real-API Dry-Run
+- **Why:** Connect M2 (Neon), M3 (Research + Dedup), M4 (Writer + Critic), and M5 (LinkedIn + Telegram) into one runnable command and test real post generation with live API keys.
+- **Completed in Previous Milestone (M5):**
+  - Installed `fastapi` and `uvicorn`.
+  - Implemented `src/utils/telegram_notifier.py`, `src/publishing/linkedin_client.py`, `src/publishing/oauth_server.py`, and `tests/test_publishing.py`.
+  - Verified `pytest -v` (`18 passed in 0.30s`).
+- **Exact Current Task:** Push M5 to GitHub, create `src/main.py` and `tests/test_main_pipeline.py`, and run `python3 -m src.main --dry-run`.
 - **Files to Create / Modify:**
-  - `pyproject.toml` (add `fastapi`, `uvicorn`), `src/publishing/__init__.py`, `src/publishing/linkedin_client.py`, `src/publishing/oauth_server.py`, `src/utils/telegram_notifier.py`, `tests/test_publishing.py`
+  - `src/config.py` (add `oauth_base_url`), `.env.example`, `src/main.py`, `tests/test_main_pipeline.py`
 - **Commands Executed (Last Verified):**
-  - `pytest -v`: `14 passed in 0.24s`
+  - `pytest -v`: `18 passed in 0.30s`
 - **Errors / Issues:** None.
-- **Next Action:** Push M4, create M5 files, and run `pip install -e ".[dev]"` + `pytest -v`.
-- **Do NOT Do Yet:** Do not start Milestone 6 (`main.py` orchestrator) until Milestone 5 tests pass.
+- **Next Action:** Push M5, create M6 files, run `pytest -v`, then run `python3 -m src.main --dry-run` with real API keys in `.env`.
+- **Do NOT Do Yet:** Do not configure GitHub Actions (`M7`) until `--dry-run` succeeds cleanly.
