@@ -1,0 +1,11 @@
+# Changelog
+
+## [2026-12-08] — Documentation System & M2 Preparation
+- **Changed:** Created structured `docs/` directory covering architecture, progress, development guides, decisions, and research.
+- **Why:** Enforce synchronized documentation and session recovery per project governance rules.
+- **Files Affected:** `docs/**`
+
+## [2026-12-08] — Milestone 1 Completed & Pushed
+- **Changed:** Initialized Python 3.14 virtual environment, `pyproject.toml`, `src/config.py`, `src/utils/security.py`, `tests/test_security.py`; pushed to `main` (`57f02f7`).
+- **Why:** Establish secret hygiene, Fernet token encryption, and typed configuration before database/API work.
+- **Architectural Impact:** Confirmed `openai/gpt-oss-120b` as Groq fallback, Telegram Bot for alerts, and Render Free Tier FastAPI for mobile OAuth.
