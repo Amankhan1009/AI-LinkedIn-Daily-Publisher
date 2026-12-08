@@ -1,5 +1,10 @@
 # Changelog
 
+## [2026-12-08] — Milestone 2 Verified & Neon Seeded
+- **Changed:** Verified M2 `pytest -v` (`5 passed`), applied `schema.sql` to Neon PostgreSQL, seeded 19 AI categories, and updated `docs/progress/`.
+- **Why:** Complete database persistence layer before building research & deduplication.
+- **Files Affected:** `docs/progress/*`
+
 ## [2026-12-08] — Documentation System & M2 Preparation
 - **Changed:** Created structured `docs/` directory covering architecture, progress, development guides, decisions, and research.
 - **Why:** Enforce synchronized documentation and session recovery per project governance rules.

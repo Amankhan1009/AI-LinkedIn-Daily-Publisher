@@ -1,17 +1,18 @@
 # Current Work
 
-- **Working On:** Milestone 2 — Neon PostgreSQL Database & `pgvector` Schema
-- **Why:** Establish persistent storage for the 19 AI categories, discovered topics, research sources, generated/published posts, 768-dim vector embeddings, encrypted OAuth tokens, and pipeline run logs.
-- **Completed in This Milestone:**
-  - Designed `schema.sql`, `connection.py`, `repository.py`, and `test_db_repository.py`.
-  - Created `docs/` structured documentation directory.
-- **Exact Current Task:** Validate Milestone 2 by installing `psycopg[binary]` and `pgvector` and running `pytest -v`.
-- **Files Created / Modified:**
-  - `README.md`, `pyproject.toml`, `src/db/__init__.py`, `src/db/schema.sql`, `src/db/connection.py`, `src/db/repository.py`, `tests/test_db_repository.py`
-  - `docs/` documentation suite
+- **Working On:** Milestone 3 — Research & Deduplication Pipeline
+- **Why:** Enable grounded, fresh AI topic discovery using Tavily Search + arXiv API, and prevent duplicate topics using Gemini embeddings (`text-embedding-004`) + Neon `pgvector` cosine similarity.
+- **Completed in Previous Milestone (M2):**
+  - Installed `psycopg[binary]` and `pgvector`.
+  - Verified `pytest -v` (`5 passed in 0.07s`).
+  - Applied `schema.sql` and seeded 19 AI categories in live Neon PostgreSQL.
+- **Exact Current Task:** Create `src/research/` modules (`category_selector.py`, `tavily_client.py`, `arxiv_client.py`, `deduplicator.py`) and `tests/test_research.py`.
+- **Files to Create / Modify:**
+  - `pyproject.toml` (add `httpx`, `google-genai`), `src/research/__init__.py`, `src/research/category_selector.py`, `src/research/tavily_client.py`, `src/research/arxiv_client.py`, `src/research/deduplicator.py`, `tests/test_research.py`
 - **Commands Executed (Last Verified):**
-  - `pytest -v` (M1): `3 passed in 0.11s`
-  - `git push -u origin main` (M1): `57f02f7` pushed to `Amankhan1009/AI-LinkedIn-Daily-Publisher`
-- **Errors / Issues:** None currently reported (awaiting M2 test run).
-- **Next Action:** User runs `pip install -e ".[dev]"` and `pytest -v` and shares terminal output.
-- **Do NOT Do Yet:** Do not start Milestone 3 code or push Milestone 2 until `pytest -v` passes and is verified.
+  - `pytest -v`: `5 passed in 0.07s`
+  - Neon DB init: `Seeded 19 categories`
+  - `git push origin main`: `f6cec61` (`README.md` + `docs/`)
+- **Errors / Issues:** None.
+- **Next Action:** Push M2 code (`pyproject.toml`, `src/db/`, `tests/test_db_repository.py`, updated `docs/`), then build and test Milestone 3.
+- **Do NOT Do Yet:** Do not start Milestone 4 (LLM Content Generation) until Milestone 3 tests pass.

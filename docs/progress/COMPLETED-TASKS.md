@@ -1,5 +1,11 @@
 # Completed Tasks
 
+## 2026-12-08 — Milestone 2 Verified & Seeded
+- **M2-T1 (Schema & Packaging):** Created `README.md`, updated `pyproject.toml` with `psycopg[binary]` and `pgvector`, and wrote `src/db/schema.sql`, `connection.py`, `repository.py`.
+- **M2-T2 (Offline Tests):** Ran `pytest -v` (`5 passed in 0.07s`).
+- **M2-T3 (Live Neon DB):** Applied `schema.sql` (`pgvector` + 6 tables + HNSW indexes) and seeded 19 AI categories (`Seeded 19 categories`).
+- **Docs Sync:** Added structured `docs/` suite and pushed `README.md` + `docs/` to `main` (`f6cec61`).
+
 ## 2026-12-08 — Stage 0 & Milestone 1
 - **Stage 0 Research Completed:** Verified LinkedIn Posts API, 60-day OAuth token constraint, Buffer GraphQL alternative, Gemini/Groq/OpenRouter free tiers, Tavily/Exa/SerpAPI, Neon vs Supabase, and GitHub Actions + `cron-job.org` scheduling.
 - **M1-T1 (Foundation & Config):** Created `.gitignore`, `.env.example`, `pyproject.toml`, `src/config.py`.
