@@ -1,5 +1,10 @@
 # Completed Tasks
 
+## 2026-12-08 — Milestone 4 Verified
+- **M4-T1 (LLM Router):** Built `llm_router.py` with Gemini 2.5 Flash primary and Groq `openai/gpt-oss-120b` fallback.
+- **M4-T2 (Generation & QC):** Built `prompts.py`, `generator.py`, and `quality_gate.py` (deterministic + Critic gate).
+- **M4-T3 (Refactor & Verification):** Renamed `models.py` → `schemas.py`; installed `groq`; ran `pytest -v` (`14 passed in 0.24s`).
+
 ## 2026-12-08 — Milestone 3 Verified
 - **M3-T1 (Research Clients):** Built `category_selector.py`, `tavily_client.py`, and `arxiv_client.py`.
 - **M3-T2 (Semantic Deduplication):** Built `deduplicator.py` using Gemini `text-embedding-004` + Neon `pgvector`.

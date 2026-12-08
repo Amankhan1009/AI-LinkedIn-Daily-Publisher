@@ -1,5 +1,10 @@
 # Changelog
 
+## [2026-12-08] — Milestone 4 Verified
+- **Changed:** Added `src/generation/` modules, `tests/test_generation.py`, and renamed `models.py` to `schemas.py`; verified `14 passed in 0.24s`.
+- **Why:** Complete AI post writing, Groq fallback, and quality/fact-check gate.
+- **Files Affected:** `pyproject.toml`, `src/research/schemas.py`, `src/generation/*`, `tests/test_generation.py`, `docs/progress/*`
+
 ## [2026-12-08] — Milestone 3 Verified
 - **Changed:** Added `src/research/` modules and `tests/test_research.py`; verified `10 passed in 0.34s`; updated `docs/progress/`.
 - **Why:** Complete live AI research and `pgvector` duplicate detection before content generation.

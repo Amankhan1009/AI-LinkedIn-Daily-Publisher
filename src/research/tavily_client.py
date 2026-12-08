@@ -3,7 +3,7 @@
 import logging
 import httpx
 from src.config import get_settings
-from src.research.models import SearchResult
+from src.research.schemas import SearchResult
 
 logger = logging.getLogger(__name__)
 TAVILY_SEARCH_URL = "https://api.tavily.com/search"

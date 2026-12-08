@@ -3,7 +3,7 @@
 import logging
 import xml.etree.ElementTree as ET
 import httpx
-from src.research.models import SearchResult
+from src.research.schemas import SearchResult
 
 logger = logging.getLogger(__name__)
 ARXIV_API_URL = "https://export.arxiv.org/api/query"
