@@ -141,7 +141,7 @@ def run_pipeline(dry_run: bool = False, trigger_source: str = "cli", category_ov
 
             final_text = draft.render_full_post()
             if settings.linkedin_profile_url:
-                final_text = f"{final_text}\n\nCurated by Aman Khan • {settings.linkedin_profile_url}"
+                final_text = f"{final_text}\n\nCurated by Md Aman Alam • {settings.linkedin_profile_url}"
             post_embedding = dedup.embed_text(final_text)
 
             fetched_image = TakeawayCardGenerator().render(category["name"], draft)
