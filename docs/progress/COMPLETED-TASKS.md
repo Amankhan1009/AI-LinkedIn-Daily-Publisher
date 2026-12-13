@@ -1,5 +1,10 @@
 # Completed Tasks
 
+## 2026-12-13 — Milestone 8 Verified (Streamlit Monitoring Dashboard)
+- **M8-T1 (Dashboard UI):** Created `dashboard/app.py` and `dashboard/requirements.txt` with KPI metrics, Post History viewer, AI Category Coverage table, and Pipeline Run Logs.
+- **M8-T2 (Env & Secrets Fallback):** Updated `get_dsn()` to read `os.getenv("DATABASE_URL")` first with `try/except` fallback to `st.secrets` for both local `.env` and Streamlit Community Cloud.
+- **M8-T3 (Verification):** Verified live against Neon PostgreSQL on `http://localhost:8501`.
+
 ## 2026-12-08 — Milestone 6 Verified (Live Dry-Run)
 - **M6-T1 (Orchestrator):** Built `src/main.py` and `tests/test_main_pipeline.py`.
 - **M6-T2 (API Model Updates):** Updated to `gemini-embedding-001` and `gemini-3.5-flash-lite`; excluded low-signal domains in Tavily.

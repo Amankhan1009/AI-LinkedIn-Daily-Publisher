@@ -1,4 +1,6 @@
 # Pending Tasks
 
-## Low Priority (Optional)
-- **M8:** Build & deploy optional Streamlit Dashboard (`dashboard/app.py`) on Streamlit Community Cloud to visualize post history, category rotation, and run logs (Depends on: M2, M7 — Both Completed).
+All planned milestones (`M1–M8`) are complete!
+
+## Optional Future Enhancements
+- Deploy `dashboard/app.py` to [Streamlit Community Cloud](https://share.streamlit.io) with `DATABASE_URL` in Secrets for a public web URL.

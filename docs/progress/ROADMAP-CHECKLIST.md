@@ -7,4 +7,4 @@
 - [x] **M5:** LinkedIn OAuth & Mobile Callback Service (Render Free Tier) *(Verified: `18/18` tests passing)*
 - [x] **M6:** End-to-End Pipeline & Telegram Alerts *(Verified: `19/19` tests + live `--dry-run`)*
 - [x] **M7:** Mon/Wed/Fri IST Automation (GitHub Actions + Render + Telegram + Buffer + Cloudflare) *(Verified: GitHub Actions `#1` succeeded in 35s)*
-- [ ] **M8:** Optional Streamlit Dashboard
+- [x] **M8:** Optional Streamlit Dashboard *(Verified: live Neon dashboard on `http://localhost:8501`)*

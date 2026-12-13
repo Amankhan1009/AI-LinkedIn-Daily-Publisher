@@ -1,5 +1,10 @@
 # Changelog
 
+## [2026-12-13] — Milestone 8 Verified (Streamlit Dashboard)
+- **Changed:** Added `dashboard/app.py` and `dashboard/requirements.txt`; verified live against Neon PostgreSQL on `http://localhost:8501`.
+- **Why:** Provide a visual monitoring UI for post history, Critic scores, AI category rotation, and pipeline run logs.
+- **Files Affected:** `dashboard/app.py`, `dashboard/requirements.txt`, `docs/progress/*`
+
 ## [2026-12-08] — Milestone 6 Verified
 - **Changed:** Added `src/main.py` and `tests/test_main_pipeline.py`; updated Gemini models to `gemini-embedding-001` & `gemini-3.5-flash-lite`; verified `19 passed in 0.35s` and live `--dry-run`.
 - **Why:** Complete end-to-end pipeline and validate real API integration before scheduling automation.
