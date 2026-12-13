@@ -4,6 +4,7 @@ from src.research.schemas import ResearchBundle
 
 FORMAT_GUIDES: dict[str, str] = {
     "Technical Explainer": "Hook -> 1-line problem -> 3-4 crisp bullet points (→) explaining how it works -> practical takeaway.",
+    "Frontier AI Model Releases": "Hook -> New model & lab -> 3-4 bullets on verified benchmark scores & how it compares to peer models -> Practical takeaway.",
     "AI Industry Update": "Hook -> what just happened -> 3 bullet points on why builders should care -> takeaway.",
     "Research Paper Insight": "Hook -> Problem the paper solves -> Key idea in plain English -> Real-world impact.",
     "Mini-Tutorial": "Hook -> When to use this -> 3-4 numbered steps -> Quick gotcha/tip.",

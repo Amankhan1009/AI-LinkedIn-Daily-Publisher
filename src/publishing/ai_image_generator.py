@@ -3,7 +3,9 @@
 import base64
 import io
 import logging
+import re
 import textwrap
+from urllib.parse import urljoin
 import httpx
 from PIL import Image, ImageDraw, ImageOps
 from pydantic import BaseModel
@@ -113,3 +115,29 @@ class CloudflareImageGenerator:
         final_png = self._overlay_banner(raw_bytes, category_name, headline or post_text.splitlines()[0])
         logger.info("Generated Lucid Origin + headline banner (%d bytes, image/png)", len(final_png))
         return final_png, "editorial-card.png", "image/png"
+
+
+def fetch_article_og_image(article_url: str, timeout: float = 12.0) -> tuple[bytes, str, str] | None:
+    """Try fetching the official release/benchmark cover image (og:image) for model launches."""
+    headers = {"User-Agent": "Mozilla/5.0 (compatible; LinkedAIDaily/1.0)"}
+    try:
+        with httpx.Client(timeout=timeout, follow_redirects=True, headers=headers) as client:
+            page = client.get(article_url)
+            if page.status_code >= 400 or "text/html" not in page.headers.get("content-type", ""):
+                return None
+            match = re.search(
+                r'<meta[^>]+(?:property=["\']og:image["\']|name=["\']twitter:image["\'])[^>]+content=["\']([^"\']+)["\']',
+                page.text,
+                re.IGNORECASE,
+            )
+            if not match:
+                return None
+            img_url = urljoin(str(page.url), match.group(1).strip())
+            img_resp = client.get(img_url)
+            ctype = img_resp.headers.get("content-type", "").split(";")[0].strip().lower()
+            if img_resp.status_code >= 400 or ctype not in {"image/jpeg", "image/png", "image/webp"} or len(img_resp.content) < 15_000:
+                return None
+            ext = "png" if ctype == "image/png" else "jpg"
+            return img_resp.content, f"release-cover.{ext}", ctype
+    except httpx.HTTPError:
+        return None

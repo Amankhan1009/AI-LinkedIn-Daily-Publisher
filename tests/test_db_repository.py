@@ -18,6 +18,6 @@ def test_schema_contains_all_tables_and_pgvector() -> None:
 
 
 def test_ai_categories_count_and_uniqueness() -> None:
-    assert len(AI_CATEGORIES) == 19
+    assert len(AI_CATEGORIES) == 20
     names = [name for name, _, _ in AI_CATEGORIES]
-    assert len(set(names)) == 19
+    assert len(set(names)) == 20

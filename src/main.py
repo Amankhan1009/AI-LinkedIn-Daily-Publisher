@@ -13,7 +13,7 @@ from src.db.repository import Repository
 from src.generation.generator import PostGenerator
 from src.generation.quality_gate import QualityGate
 from pathlib import Path
-from src.publishing.ai_image_generator import CloudflareImageGenerator
+from src.publishing.ai_image_generator import CloudflareImageGenerator, fetch_article_og_image
 from src.publishing.card_generator import TakeawayCardGenerator
 from src.publishing.buffer_client import BufferPublisher
 from src.publishing.linkedin_client import LinkedInPublisher
@@ -28,6 +28,11 @@ from src.utils.telegram_notifier import TelegramNotifier
 logger = logging.getLogger(__name__)
 ALERT_DAYS = {14, 7, 3, 1, 0}
 ALLOWED_IST_WEEKDAYS = {0, 2, 4}  # Mon, Wed, Fri
+OFFICIAL_AI_LAB_DOMAINS = [
+    "openai.com", "anthropic.com", "blog.google", "deepmind.google",
+    "ai.meta.com", "deepseek.com", "qwenlm.github.io", "mistral.ai",
+    "x.ai", "huggingface.co",
+]
 
 
 def check_token_expiry_and_notify(repo: Repository, notifier: TelegramNotifier) -> None:
@@ -72,7 +77,25 @@ def run_pipeline(dry_run: bool = False, trigger_source: str = "cli", category_ov
                 category = {**category, "name": category_override}
             logger.info("Selected category='%s', format='%s'", category["name"], content_format)
 
-            sources = TavilyClient().search(f"{category['name']} production OR architecture OR open source OR paper 2026", max_results=5, days=14)
+            month_year = datetime.now(timezone.utc).strftime("%B %Y")
+            is_release = category["name"] == "Frontier AI Model Releases"
+            query = (
+                f"new AI model launched released benchmark {month_year}"
+                if is_release
+                else f"{category['name']} AI engineering architecture open source {month_year}"
+            )
+            tavily = TavilyClient()
+            if is_release:
+                sources = tavily.search(
+                    f"introducing OR announcing OR release model benchmark {month_year}",
+                    max_results=7,
+                    days=14,
+                    include_domains=OFFICIAL_AI_LAB_DOMAINS,
+                )
+                if not sources:
+                    sources = tavily.search(query, max_results=7, days=7, topic="news")
+            else:
+                sources = tavily.search(query, max_results=7, days=21)
             if "Research Paper" in category["name"] or not sources:
                 sources = fetch_recent_papers(max_results=5) + sources
 
@@ -158,8 +181,11 @@ def run_pipeline(dry_run: bool = False, trigger_source: str = "cli", category_ov
             post_embedding = dedup.embed_text(final_text)
 
             fetched_image = None
+            if category["name"] == "Frontier AI Model Releases":
+                fetched_image = fetch_article_og_image(chosen_source.url)
             try:
-                fetched_image = CloudflareImageGenerator().generate(final_text, category_name=category["name"], headline=draft.hook, router=generator.router)
+                if not fetched_image:
+                    fetched_image = CloudflareImageGenerator().generate(final_text, category_name=category["name"], headline=draft.hook, router=generator.router)
             except Exception as img_exc:
                 logger.warning("Cloudflare FLUX failed (%s); falling back to TakeawayCard.", img_exc)
             if not fetched_image:

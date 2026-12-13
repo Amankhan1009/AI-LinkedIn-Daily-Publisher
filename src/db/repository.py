@@ -10,6 +10,7 @@ from psycopg.rows import dict_row
 SCHEMA_PATH = Path(__file__).parent / "schema.sql"
 
 AI_CATEGORIES: list[tuple[str, str, int]] = [
+    ("Frontier AI Model Releases", "Core Models & Training", 5),
     ("Large Language Models (LLMs)", "Core Models & Training", 7),
     ("Fine-tuning and Model Training", "Core Models & Training", 10),
     ("Open-source AI Models", "Core Models & Training", 7),

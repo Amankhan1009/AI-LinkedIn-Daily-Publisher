@@ -22,6 +22,8 @@ class TavilyClient:
         max_results: int = 5,
         search_depth: str = "basic",
         days: int = 7,
+        topic: str = "general",
+        include_domains: list[str] | None = None,
     ) -> list[SearchResult]:
         """Execute a Tavily search and return normalized SearchResult items."""
         if not self.api_key:
@@ -33,6 +35,8 @@ class TavilyClient:
             "max_results": max_results,
             "search_depth": search_depth,
             "days": days,
+            "topic": topic,
+            **({"include_domains": include_domains} if include_domains else {}),
             "include_answer": False,
             "exclude_domains": ["linkedin.com", "quora.com", "pinterest.com", "wikipedia.org", "x.com", "twitter.com", "reddit.com"],
         }
