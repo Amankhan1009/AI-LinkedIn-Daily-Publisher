@@ -6,5 +6,5 @@
 - [x] **M4:** Content Generation & Quality Control Gate *(Verified: `14/14` tests passing)*
 - [x] **M5:** LinkedIn OAuth & Mobile Callback Service (Render Free Tier) *(Verified: `18/18` tests passing)*
 - [x] **M6:** End-to-End Pipeline & Telegram Alerts *(Verified: `19/19` tests + live `--dry-run`)*
-- [ ] **M7:** Daily IST Automation (GitHub Actions + `cron-job.org`)
+- [ ] **M7:** Mon/Wed/Fri IST Automation (GitHub Actions + Render + Telegram + `cron-job.org`) *(In Progress)*
 - [ ] **M8:** Optional Streamlit Dashboard

@@ -1,8 +1,10 @@
 # Current Work
 
-- **Working On:** Milestone 6 Completed — awaiting user command to start Milestone 7
-- **Completed in M6:**
-  - Built `src/main.py`, `src/publishing/image_fetcher.py` (`ArticleImageFetcher` `og:image` extractor with text-only fallback), and `tests/test_main_pipeline.py`.
-  - Added cross-model Critic (`Gemini` Writer ↔ `Groq` Critic), single-source grounding, `x.com`/`twitter.com`/`reddit.com`/`wikipedia.org` exclusions, and LinkedIn `/rest/images` upload support.
-  - Verified `pytest -v` (`20 passed in 0.23s`) and live `--dry-run` on `LLM Security` with real `og:image` preview.
-- **Next Action:** Push M6 to GitHub and wait for user's explicit command to start Milestone 7.
+- **Working On:** Milestone 7 — Mon/Wed/Fri IST Automation, Render Mobile OAuth & Live Setup
+- **Why:** Automate the verified pipeline 3 days/week (Mon/Wed/Fri in IST) at `$0/month` and deploy the mobile OAuth callback server + Telegram alerts.
+- **Exact Current Task:** Add `.github/workflows/daily_publish.yml`, `render.yaml`, and the Mon/Wed/Fri IST weekday guard in `src/main.py`.
+- **Files to Create / Modify:**
+  - `.github/workflows/daily_publish.yml`
+  - `render.yaml`
+  - `src/main.py` (IST Mon/Wed/Fri guard + `--force` flag)
+- **Next Action:** User creates files, runs `pytest -v`, pushes to `main`, and then we configure Telegram, Render, LinkedIn, and `cron-job.org`.
