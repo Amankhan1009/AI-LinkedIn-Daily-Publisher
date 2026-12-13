@@ -8,7 +8,7 @@ from datetime import datetime, timedelta, timezone
 from urllib.parse import urlencode
 import httpx
 from fastapi import FastAPI, HTTPException, Query
-from fastapi.responses import HTMLResponse, RedirectResponse
+from fastapi.responses import HTMLResponse, RedirectResponse, Response
 from src.config import get_settings
 from src.db.connection import get_connection
 from src.db.repository import Repository
@@ -121,3 +121,12 @@ def linkedin_callback(code: str = Query(...), state: str = Query(...)) -> HTMLRe
         f"LinkedAI Daily: LinkedIn OAuth renewed successfully! Valid for {expires_in // 86400} days."
     )
     return HTMLResponse("<h2>Success! LinkedIn token renewed for 60 days. You can close this tab.</h2>")
+
+@app.get("/cards/{card_id}.png")
+def get_card_image(card_id: str) -> Response:
+    """Serve a generated Takeaway Card PNG from Neon PostgreSQL."""
+    with get_connection() as conn:
+        png_bytes = Repository(conn).get_card(card_id)
+    if not png_bytes:
+        raise HTTPException(status_code=404, detail="Card not found")
+    return Response(content=png_bytes, media_type="image/png")

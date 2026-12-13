@@ -80,3 +80,8 @@ CREATE INDEX IF NOT EXISTS idx_topics_embedding
 
 CREATE INDEX IF NOT EXISTS idx_posts_embedding
     ON posts USING hnsw (embedding vector_cosine_ops);
+CREATE TABLE IF NOT EXISTS post_cards (
+    id TEXT PRIMARY KEY,
+    png_bytes BYTEA NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);

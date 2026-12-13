@@ -269,3 +269,22 @@ class Repository:
                 (trigger_source, status, json.dumps(steps_log), error_message, duration_ms),
             )
         self.conn.commit()
+    def save_card(self, card_id: str, png_bytes: bytes) -> None:
+        """Store a generated takeaway card PNG in Neon."""
+        with self.conn.cursor() as cur:
+            cur.execute(
+                """
+                INSERT INTO post_cards (id, png_bytes)
+                VALUES (%s, %s)
+                ON CONFLICT (id) DO UPDATE SET png_bytes = EXCLUDED.png_bytes
+                """,
+                (card_id, png_bytes),
+            )
+        self.conn.commit()
+
+    def get_card(self, card_id: str) -> bytes | None:
+        """Fetch a stored takeaway card PNG by ID."""
+        with self.conn.cursor() as cur:
+            cur.execute("SELECT png_bytes FROM post_cards WHERE id = %s", (card_id,))
+            row = cur.fetchone()
+        return bytes(row[0]) if row else None

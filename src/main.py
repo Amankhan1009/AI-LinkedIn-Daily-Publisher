@@ -3,6 +3,8 @@
 import argparse
 import logging
 import time
+import uuid
+import httpx
 from datetime import datetime, timezone
 from zoneinfo import ZoneInfo
 from src.config import get_settings
@@ -155,7 +157,17 @@ def run_pipeline(dry_run: bool = False, trigger_source: str = "cli", category_ov
             published_at = None
             if not dry_run:
                 if settings.buffer_api_key and settings.buffer_channel_id:
-                    linkedin_urn = BufferPublisher().publish_post(final_text)
+                    image_url = None
+                    if image_bytes and settings.oauth_base_url:
+                        card_id = uuid.uuid4().hex[:16]
+                        repo.save_card(card_id, image_bytes)
+                        base = settings.oauth_base_url.rstrip("/")
+                        try:
+                            httpx.get(f"{base}/health", timeout=45.0)
+                            image_url = f"{base}/cards/{card_id}.png"
+                        except Exception as wake_exc:
+                            logger.warning("Could not wake Render for image (%s); posting text-only.", wake_exc)
+                    linkedin_urn = BufferPublisher().publish_post(final_text, image_url=image_url)
                 else:
                     linkedin_urn = LinkedInPublisher().publish_post(repo, final_text, image_bytes=image_bytes, image_content_type=image_content_type)
                 status = "PUBLISHED"
