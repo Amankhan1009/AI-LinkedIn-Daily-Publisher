@@ -239,6 +239,13 @@ def run_pipeline(dry_run: bool = False, trigger_source: str = "cli", category_ov
                 steps_log={"writer": writer_provider, "critic": qc.provider_used, "urn": linkedin_urn},
                 duration_ms=duration_ms,
             )
+            if not dry_run:
+                critic_score = qc.critic.score if qc.critic else 0.0
+                notifier.send_message(
+                    f"LinkedAI Daily PUBLISHED ({category['name']} | {content_format} | Critic {critic_score:.1f}/10)\n\n"
+                    f"{draft.hook[:140]}\n\n"
+                    f"ID: {linkedin_urn}"
+                )
             return final_text
 
         except Exception as exc:
