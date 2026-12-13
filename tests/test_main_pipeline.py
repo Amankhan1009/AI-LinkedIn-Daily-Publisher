@@ -43,6 +43,7 @@ def test_run_pipeline_dry_run_succeeds_end_to_end() -> None:
         patch("src.main.PostGenerator") as mock_gen_cls,
         patch("src.main.QualityGate") as mock_gate_cls,
         patch("src.main.TakeawayCardGenerator") as mock_img_cls,
+        patch("src.main.httpx.Client") as mock_http_cls,
     ):
         mock_get_conn.return_value.__enter__.return_value = mock_conn
         mock_tavily_cls.return_value.search.return_value = [sample_source]
@@ -51,6 +52,7 @@ def test_run_pipeline_dry_run_succeeds_end_to_end() -> None:
         mock_gen_cls.return_value.generate.return_value = (sample_draft, "gemini:gemini-2.5-flash")
         mock_gate_cls.return_value.evaluate.return_value = sample_qc
         mock_img_cls.return_value.render.return_value = (b"png", "card.png", "image/png")
+        mock_http_cls.return_value.__enter__.return_value.head.return_value = MagicMock(status_code=200)
 
         output = run_pipeline(dry_run=True, trigger_source="pytest")
 
