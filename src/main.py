@@ -4,6 +4,7 @@ import argparse
 import logging
 import time
 from datetime import datetime, timezone
+from zoneinfo import ZoneInfo
 from src.config import get_settings
 from src.db.connection import get_connection
 from src.db.repository import Repository
@@ -22,6 +23,7 @@ from src.utils.telegram_notifier import TelegramNotifier
 
 logger = logging.getLogger(__name__)
 ALERT_DAYS = {14, 7, 3, 1, 0}
+ALLOWED_IST_WEEKDAYS = {0, 2, 4}  # Mon, Wed, Fri
 
 
 def check_token_expiry_and_notify(repo: Repository, notifier: TelegramNotifier) -> None:
@@ -43,7 +45,7 @@ def check_token_expiry_and_notify(repo: Repository, notifier: TelegramNotifier) 
         notifier.send_token_expiry_alert(max(days_left, 0), login_url)
 
 
-def run_pipeline(dry_run: bool = False, trigger_source: str = "cli", category_override: str | None = None) -> str:
+def run_pipeline(dry_run: bool = False, trigger_source: str = "cli", category_override: str | None = None, force: bool = False) -> str:
     """Execute one full research -> generate -> verify -> publish cycle."""
     start = time.monotonic()
     settings = get_settings()
@@ -55,6 +57,10 @@ def run_pipeline(dry_run: bool = False, trigger_source: str = "cli", category_ov
         try:
             if not dry_run:
                 check_token_expiry_and_notify(repo, notifier)
+                ist_weekday = datetime.now(ZoneInfo("Asia/Kolkata")).weekday()
+                if not force and ist_weekday not in ALLOWED_IST_WEEKDAYS:
+                    logger.info("Skipping publish: today (IST weekday=%d) is not Mon/Wed/Fri.", ist_weekday)
+                    return "SKIPPED_NON_SCHEDULE_DAY"
 
             category, content_format = select_next_assignment(repo)
             if category_override:
@@ -193,9 +199,10 @@ def main() -> None:
     parser.add_argument("--dry-run", action="store_true", help="Generate & verify post without publishing to LinkedIn")
     parser.add_argument("--trigger", default="cli", help="Trigger source label for run logs")
     parser.add_argument("--category", default=None, help="Override AI category name for dry-run testing")
+    parser.add_argument("--force", action="store_true", help="Publish even if today is not Mon/Wed/Fri IST")
     args = parser.parse_args()
 
-    post_text = run_pipeline(dry_run=args.dry_run, trigger_source=args.trigger, category_override=args.category)
+    post_text = run_pipeline(dry_run=args.dry_run, trigger_source=args.trigger, category_override=args.category, force=args.force)
     print("\n" + "=" * 60)
     print("GENERATED LINKEDIN POST" + (" (DRY RUN)" if args.dry_run else " (PUBLISHED)"))
     print("=" * 60)

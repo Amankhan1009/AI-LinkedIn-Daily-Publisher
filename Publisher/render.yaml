@@ -1,0 +1,8 @@
+services:
+  - type: web
+    name: linkedai-mobile-oauth
+    runtime: python
+    plan: free
+    buildCommand: pip install -e .
+    startCommand: uvicorn src.publishing.oauth_server:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
