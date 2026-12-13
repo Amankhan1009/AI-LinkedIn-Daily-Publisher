@@ -9,6 +9,9 @@
 [![PostgreSQL pgvector](https://img.shields.io/badge/Neon-pgvector%20768d-00E599?logo=postgresql&logoColor=black)](src/db/schema.sql)
 [![CI/CD](https://img.shields.io/badge/GitHub%20Actions-Mon%2FWed%2FFri%20IST-2088FF?logo=github-actions&logoColor=white)](.github/workflows/daily_publish.yml)
 [![Cost](https://img.shields.io/badge/Monthly%20Cost-%240%2Fmonth-brightgreen)](#-tech-stack-0month)
+[![LinkedIn Page](https://img.shields.io/badge/LinkedIn-AI%20Engineering%20Digest-0A66C2?logo=linkedin&logoColor=white)](https://www.linkedin.com/company/145603966/)
+
+**Live Page:** [AI Engineering Digest on LinkedIn](https://www.linkedin.com/company/145603966/) · **Built by:** [Md Aman Alam](https://www.linkedin.com/in/md-aman-alam-a04552289/)
 
 </div>
 
