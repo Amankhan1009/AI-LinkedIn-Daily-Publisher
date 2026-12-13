@@ -1,0 +1,197 @@
+"""Main CLI orchestrator for the AI LinkedIn Daily Publisher pipeline."""
+
+import argparse
+import logging
+import time
+from datetime import datetime, timezone
+from src.config import get_settings
+from src.db.connection import get_connection
+from src.db.repository import Repository
+from src.generation.generator import PostGenerator
+from src.generation.quality_gate import QualityGate
+from src.publishing.linkedin_client import LinkedInPublisher
+from src.research.arxiv_client import fetch_recent_papers
+from src.research.category_selector import select_next_assignment
+from src.research.deduplicator import Deduplicator
+from src.research.schemas import ResearchBundle
+from src.research.tavily_client import TavilyClient
+from src.utils.security import configure_logging
+from src.utils.telegram_notifier import TelegramNotifier
+
+logger = logging.getLogger(__name__)
+ALERT_DAYS = {14, 7, 3, 1, 0}
+
+
+def check_token_expiry_and_notify(repo: Repository, notifier: TelegramNotifier) -> None:
+    """Send Telegram warning if LinkedIn token expires in 14, 7, 3, 1, or 0 days."""
+    token_row = repo.get_oauth_token("linkedin")
+    if not token_row:
+        logger.warning("No LinkedIn OAuth token stored yet.")
+        return
+
+    expires_at = token_row["expires_at"]
+    if expires_at.tzinfo is None:
+        expires_at = expires_at.replace(tzinfo=timezone.utc)
+    days_left = (expires_at - datetime.now(timezone.utc)).days
+
+    if days_left in ALERT_DAYS or days_left < 0:
+        settings = get_settings()
+        base = settings.oauth_base_url.rstrip("/")
+        login_url = f"{base}/auth/linkedin/login?key={settings.oauth_login_secret}" if base else "OAuth server URL not set"
+        notifier.send_token_expiry_alert(max(days_left, 0), login_url)
+
+
+def run_pipeline(dry_run: bool = False, trigger_source: str = "cli", category_override: str | None = None) -> str:
+    """Execute one full research -> generate -> verify -> publish cycle."""
+    start = time.monotonic()
+    settings = get_settings()
+    configure_logging(level=settings.log_level, secrets=settings.secret_values())
+    notifier = TelegramNotifier()
+
+    with get_connection() as conn:
+        repo = Repository(conn)
+        try:
+            if not dry_run:
+                check_token_expiry_and_notify(repo, notifier)
+
+            category, content_format = select_next_assignment(repo)
+            if category_override:
+                category = {**category, "name": category_override}
+            logger.info("Selected category='%s', format='%s'", category["name"], content_format)
+
+            sources = TavilyClient().search(f"{category['name']} production OR architecture OR open source OR paper 2026", max_results=5, days=14)
+            if "Research Paper" in category["name"] or not sources:
+                sources = fetch_recent_papers(max_results=5) + sources
+
+            if not sources:
+                raise RuntimeError(f"No research sources found for category: {category['name']}")
+
+            dedup = Deduplicator()
+            chosen_source = None
+            topic_embedding: list[float] = []
+            for candidate in sources:
+                is_dup, vec = dedup.is_duplicate(repo, f"{candidate.title}. {candidate.excerpt}")
+                if not is_dup:
+                    chosen_source = candidate
+                    topic_embedding = vec
+                    break
+
+            if not chosen_source:
+                raise RuntimeError("All candidate topics were flagged as semantic duplicates.")
+
+            bundle = ResearchBundle(
+                category_id=category["id"],
+                category_name=category["name"],
+                content_format=content_format,
+                topic_title=chosen_source.title,
+                topic_summary=chosen_source.excerpt[:400],
+                sources=[chosen_source],
+            )
+
+            topic_id = repo.save_topic(
+                category_id=category["id"],
+                title=bundle.topic_title,
+                summary=bundle.topic_summary,
+                embedding=topic_embedding,
+                status="SELECTED",
+            )
+            for src in bundle.sources:
+                repo.save_source(
+                    topic_id=topic_id,
+                    url=src.url,
+                    title=src.title,
+                    domain=src.domain,
+                    excerpt=src.excerpt,
+                    raw_metadata={"source_type": src.source_type, "score": src.score},
+                )
+
+            generator = PostGenerator()
+            gate = QualityGate()
+            draft, writer_provider = generator.generate(bundle)
+            qc = gate.evaluate(bundle, draft, check_urls=not dry_run, writer_provider=writer_provider)
+
+            for attempt in range(2):
+                if qc.passed:
+                    break
+                feedback = (
+                    "; ".join(qc.deterministic_errors)
+                    if qc.deterministic_errors
+                    else (qc.critic.revision_instructions if qc.critic else "")
+                )
+                if not feedback:
+                    break
+                logger.info("Revising draft (attempt %d/2) based on feedback: %s", attempt + 1, feedback)
+                draft, writer_provider = generator.revise(bundle, draft, feedback)
+                qc = gate.evaluate(bundle, draft, check_urls=not dry_run, writer_provider=writer_provider)
+
+            if not qc.passed:
+                raise RuntimeError(f"QualityGate rejected post: {qc.deterministic_errors or qc.critic}")
+
+            final_text = draft.render_full_post()
+            post_embedding = dedup.embed_text(final_text)
+
+            linkedin_urn = None
+            status = "DRAFT"
+            published_at = None
+            if not dry_run:
+                linkedin_urn = LinkedInPublisher().publish_post(repo, final_text)
+                status = "PUBLISHED"
+                published_at = datetime.now(timezone.utc)
+                repo.mark_category_used(category["id"])
+
+            repo.save_post(
+                topic_id=topic_id,
+                category_id=category["id"],
+                content_format=content_format,
+                post_text=final_text,
+                hashtags=draft.hashtags,
+                source_urls=draft.source_urls,
+                embedding=post_embedding,
+                critic_score=qc.critic.score if qc.critic else 0.0,
+                critic_feedback=qc.critic.model_dump() if qc.critic else {},
+                status=status,
+                linkedin_post_urn=linkedin_urn,
+                published_at=published_at,
+            )
+
+            duration_ms = int((time.monotonic() - start) * 1000)
+            repo.log_pipeline_run(
+                trigger_source=trigger_source,
+                status=f"SUCCESS_{status}",
+                steps_log={"writer": writer_provider, "critic": qc.provider_used, "urn": linkedin_urn},
+                duration_ms=duration_ms,
+            )
+            return final_text
+
+        except Exception as exc:
+            duration_ms = int((time.monotonic() - start) * 1000)
+            logger.exception("Pipeline run failed: %s", exc)
+            repo.log_pipeline_run(
+                trigger_source=trigger_source,
+                status="FAILED",
+                steps_log={},
+                error_message=str(exc),
+                duration_ms=duration_ms,
+            )
+            if not dry_run:
+                notifier.send_message(f"LinkedAI Daily FAILED ({trigger_source}): {exc}")
+            raise
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Run AI LinkedIn Daily Publisher")
+    parser.add_argument("--dry-run", action="store_true", help="Generate & verify post without publishing to LinkedIn")
+    parser.add_argument("--trigger", default="cli", help="Trigger source label for run logs")
+    parser.add_argument("--category", default=None, help="Override AI category name for dry-run testing")
+    args = parser.parse_args()
+
+    post_text = run_pipeline(dry_run=args.dry_run, trigger_source=args.trigger, category_override=args.category)
+    print("\n" + "=" * 60)
+    print("GENERATED LINKEDIN POST" + (" (DRY RUN)" if args.dry_run else " (PUBLISHED)"))
+    print("=" * 60)
+    print(post_text)
+    print("=" * 60 + "\n")
+
+
+if __name__ == "__main__":
+    main()

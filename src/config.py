@@ -27,11 +27,12 @@ class Settings(BaseSettings):
     # Research
     tavily_api_key: str = Field(default="", description="Tavily Search API key")
 
-    # LinkedIn
+    # LinkedIn & Mobile OAuth
     linkedin_client_id: str = Field(default="")
     linkedin_client_secret: str = Field(default="")
     linkedin_redirect_uri: str = Field(default="")
     oauth_login_secret: str = Field(default="", description="Shared secret protecting mobile OAuth login")
+    oauth_base_url: str = Field(default="", description="Public Render URL, e.g. https://linkedai-oauth.onrender.com")
 
     # Telegram
     telegram_bot_token: str = Field(default="")

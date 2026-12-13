@@ -12,7 +12,7 @@ logger = logging.getLogger(__name__)
 class Deduplicator:
     """Checks candidate topics/posts against historical pgvector embeddings."""
 
-    def __init__(self, api_key: str | None = None, model: str = "text-embedding-004") -> None:
+    def __init__(self, api_key: str | None = None, model: str = "gemini-embedding-001") -> None:
         self.api_key = api_key or get_settings().gemini_api_key
         self.model = model
 

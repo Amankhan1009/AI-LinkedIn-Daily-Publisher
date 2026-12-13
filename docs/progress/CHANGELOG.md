@@ -1,5 +1,15 @@
 # Changelog
 
+## [2026-12-08] — Milestone 6 Verified
+- **Changed:** Added `src/main.py` and `tests/test_main_pipeline.py`; updated Gemini models to `gemini-embedding-001` & `gemini-3.5-flash-lite`; verified `19 passed in 0.35s` and live `--dry-run`.
+- **Why:** Complete end-to-end pipeline and validate real API integration before scheduling automation.
+- **Files Affected:** `src/config.py`, `.env.example`, `src/main.py`, `src/research/*`, `src/generation/*`, `tests/test_main_pipeline.py`, `docs/progress/*`
+
+## [2026-12-13] — Milestone 6 Verified
+- **Changed:** Completed `src/main.py`, cross-model Critic, Groq JSON recovery, and single-source grounding; verified `19 passed in 0.36s` and clean live `--dry-run`.
+- **Why:** Ensure zero unsupported claims and consistent scannable LinkedIn quality before automation.
+- **Files Affected:** `src/config.py`, `.env.example`, `src/main.py`, `src/generation/*`, `src/research/tavily_client.py`, `tests/test_main_pipeline.py`, `docs/progress/*`
+
 ## [2026-12-08] — Milestone 5 Verified
 - **Changed:** Added `src/publishing/*`, `src/utils/telegram_notifier.py`, and `tests/test_publishing.py`; verified `18 passed in 0.30s`.
 - **Why:** Complete official LinkedIn publishing, Telegram alerts, and mobile-friendly OAuth renewal.

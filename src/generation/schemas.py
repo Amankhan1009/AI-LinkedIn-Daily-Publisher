@@ -1,3 +1,4 @@
+import re
 """Pydantic models for generated LinkedIn posts and quality checks."""
 
 from pydantic import BaseModel, Field
@@ -17,10 +18,11 @@ class LinkedInPostDraft(BaseModel):
         clean_tags = [tag if tag.startswith("#") else f"#{tag}" for tag in self.hashtags]
         sources_block = "\n".join(f"• {url}" for url in self.source_urls)
         hashtags_line = " ".join(clean_tags)
+        clean = lambda s: re.sub(r"\s*\(?(?:source\s*)?\[\d+\]\)?", "", s).replace("**", "").strip()
         return (
-            f"{self.hook.strip()}\n\n"
-            f"{self.body.strip()}\n\n"
-            f"{self.takeaway.strip()}\n\n"
+            f"{clean(self.hook)}\n\n"
+            f"{clean(self.body)}\n\n"
+            f"{clean(self.takeaway)}\n\n"
             f"Sources:\n{sources_block}\n\n"
             f"{hashtags_line}"
         ).strip()

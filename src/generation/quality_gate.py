@@ -17,6 +17,9 @@ BANNED_PHRASES: tuple[str, ...] = (
     "delve into",
     "game-changer",
     "revolutionize the",
+    "here is how",
+    "ever wonder",
+    "at their core",
 )
 
 
@@ -62,6 +65,7 @@ class QualityGate:
         bundle: ResearchBundle,
         draft: LinkedInPostDraft,
         check_urls: bool = True,
+        writer_provider: str = "",
     ) -> QualityCheckResult:
         """Evaluate a draft and return QualityCheckResult."""
         det_errors = run_deterministic_checks(draft, check_urls=check_urls)
@@ -74,6 +78,7 @@ class QualityGate:
             user_prompt=build_critic_prompt(bundle, draft.render_full_post()),
             response_model=CriticEvaluation,
             temperature=0.1,
+            prefer_groq=writer_provider.startswith("gemini:"),
         )
 
         passed = critic.is_grounded and critic.is_ai_relevant and critic.score >= self.min_score

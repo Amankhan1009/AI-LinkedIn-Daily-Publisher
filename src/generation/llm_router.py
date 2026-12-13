@@ -1,6 +1,8 @@
-"""LLM router with Gemini 2.5 Flash primary and Groq openai/gpt-oss-120b fallback."""
+"""LLM router with Gemini 3.5 Flash-Lite primary and Groq openai/gpt-oss-120b fallback."""
 
+import json
 import logging
+import re
 from typing import TypeVar
 from google import genai
 from google.genai import types
@@ -12,6 +14,12 @@ logger = logging.getLogger(__name__)
 T = TypeVar("T", bound=BaseModel)
 
 
+def _extract_json_block(text: str) -> str:
+    """Extract the outermost JSON object from text if wrapped in markdown or prose."""
+    match = re.search(r"\{.*\}", text, re.DOTALL)
+    return match.group(0) if match else text
+
+
 class LLMRouter:
     """Calls Gemini first and falls back to Groq on failure."""
 
@@ -19,7 +27,7 @@ class LLMRouter:
         self,
         gemini_api_key: str | None = None,
         groq_api_key: str | None = None,
-        gemini_model: str = "gemini-2.5-flash",
+        gemini_model: str = "gemini-3.5-flash-lite",
         groq_model: str = "openai/gpt-oss-120b",
     ) -> None:
         settings = get_settings()
@@ -34,25 +42,23 @@ class LLMRouter:
         user_prompt: str,
         response_model: type[T],
         temperature: float = 0.4,
+        prefer_groq: bool = False,
     ) -> tuple[T, str]:
         """Return (parsed_model, provider_name) using Gemini with Groq fallback."""
         errors: list[str] = []
 
-        if self.gemini_api_key:
+        providers = [("groq", self._call_groq), ("gemini", self._call_gemini)] if prefer_groq else [("gemini", self._call_gemini), ("groq", self._call_groq)]
+        for name, fn in providers:
+            key = self.groq_api_key if name == "groq" else self.gemini_api_key
+            model_name = self.groq_model if name == "groq" else self.gemini_model
+            if not key:
+                continue
             try:
-                result = self._call_gemini(system_prompt, user_prompt, response_model, temperature)
-                return result, f"gemini:{self.gemini_model}"
+                result = fn(system_prompt, user_prompt, response_model, temperature)
+                return result, f"{name}:{model_name}"
             except Exception as exc:
-                logger.warning("Gemini failed (%s); falling back to Groq.", exc)
-                errors.append(f"Gemini: {exc}")
-
-        if self.groq_api_key:
-            try:
-                result = self._call_groq(system_prompt, user_prompt, response_model, temperature)
-                return result, f"groq:{self.groq_model}"
-            except Exception as exc:
-                logger.error("Groq fallback also failed: %s", exc)
-                errors.append(f"Groq: {exc}")
+                logger.warning("%s failed (%s); trying next provider.", name, exc)
+                errors.append(f"{name}: {exc}")
 
         raise RuntimeError("All LLM providers failed: " + " | ".join(errors or ["No API keys configured"]))
 
@@ -84,19 +90,29 @@ class LLMRouter:
         temperature: float,
     ) -> T:
         client = Groq(api_key=self.groq_api_key)
-        schema_hint = response_model.model_json_schema()
+        schema_json = json.dumps(response_model.model_json_schema(), indent=2)
         full_system = (
             f"{system_prompt}\n\n"
-            f"Return ONLY valid JSON matching this JSON schema:\n{schema_hint}"
+            f"Return ONLY valid JSON matching this JSON schema:\n{schema_json}"
         )
-        completion = client.chat.completions.create(
-            model=self.groq_model,
-            temperature=temperature,
-            response_format={"type": "json_object"},
-            messages=[
-                {"role": "system", "content": full_system},
-                {"role": "user", "content": user_prompt},
-            ],
-        )
-        raw_json = completion.choices[0].message.content or "{}"
+        messages = [
+            {"role": "system", "content": full_system},
+            {"role": "user", "content": user_prompt},
+        ]
+        try:
+            completion = client.chat.completions.create(
+                model=self.groq_model,
+                temperature=temperature,
+                response_format={"type": "json_object"},
+                messages=messages,
+            )
+            raw_json = completion.choices[0].message.content or "{}"
+        except Exception:
+            completion = client.chat.completions.create(
+                model=self.groq_model,
+                temperature=temperature,
+                messages=messages,
+            )
+            raw_json = _extract_json_block(completion.choices[0].message.content or "{}")
+
         return response_model.model_validate_json(raw_json)
