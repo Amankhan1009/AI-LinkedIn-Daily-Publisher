@@ -13,6 +13,7 @@ from src.db.repository import Repository
 from src.generation.generator import PostGenerator
 from src.generation.quality_gate import QualityGate
 from pathlib import Path
+from src.publishing.ai_image_generator import CloudflareImageGenerator
 from src.publishing.card_generator import TakeawayCardGenerator
 from src.publishing.buffer_client import BufferPublisher
 from src.publishing.linkedin_client import LinkedInPublisher
@@ -156,7 +157,13 @@ def run_pipeline(dry_run: bool = False, trigger_source: str = "cli", category_ov
                 final_text = f"{final_text}\n\nCurated by Md Aman Alam • {settings.linkedin_profile_url}"
             post_embedding = dedup.embed_text(final_text)
 
-            fetched_image = TakeawayCardGenerator().render(category["name"], draft)
+            fetched_image = None
+            try:
+                fetched_image = CloudflareImageGenerator().generate(final_text, category_name=category["name"], headline=draft.hook, router=generator.router)
+            except Exception as img_exc:
+                logger.warning("Cloudflare FLUX failed (%s); falling back to TakeawayCard.", img_exc)
+            if not fetched_image:
+                fetched_image = TakeawayCardGenerator().render(category["name"], draft)
             image_bytes = fetched_image[0] if fetched_image else None
             image_content_type = fetched_image[2] if fetched_image else "image/jpeg"
             if dry_run and fetched_image:

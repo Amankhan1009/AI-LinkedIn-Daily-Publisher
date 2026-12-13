@@ -1,0 +1,115 @@
+"""Generates custom AI editorial illustrations with a clean Pillow headline overlay."""
+
+import base64
+import io
+import logging
+import textwrap
+import httpx
+from PIL import Image, ImageDraw, ImageOps
+from pydantic import BaseModel
+from src.config import get_settings
+from src.generation.llm_router import LLMRouter
+from src.publishing.card_generator import _load_font
+
+logger = logging.getLogger(__name__)
+
+
+class VisualPrompt(BaseModel):
+    """Clean, text-free image generation prompt tailored to a LinkedIn post."""
+
+    prompt: str
+
+
+class CloudflareImageGenerator:
+    """Calls Cloudflare Leonardo Lucid Origin and overlays a crisp category + headline banner."""
+
+    MODEL = "@cf/leonardo/lucid-origin"
+
+    def __init__(
+        self,
+        account_id: str | None = None,
+        api_token: str | None = None,
+        timeout: float = 45.0,
+    ) -> None:
+        settings = get_settings()
+        self.account_id = account_id if account_id is not None else settings.cloudflare_account_id
+        self.api_token = api_token if api_token is not None else settings.cloudflare_api_token
+        self.timeout = timeout
+
+    def _build_visual_prompt(self, post_text: str, router: LLMRouter) -> str:
+        res, _ = router.generate_structured(
+            system_prompt=(
+                "Write a vivid, modern editorial tech-illustration prompt that visually represents this AI LinkedIn post. "
+                "Style: sleek high-end editorial 3D glassmorphic concept art on deep midnight navy with dramatic studio lighting (like a Wired or MIT Tech Review cover). Avoid computer screens, monitors, or labeled boxes. "
+                "STRICT RULE: Explicitly include 'no text, no words, no letters, no watermarks'."
+            ),
+            user_prompt=post_text[:900],
+            response_model=VisualPrompt,
+            temperature=0.4,
+        )
+        return res.prompt.strip()
+
+    def _overlay_banner(self, raw_bytes: bytes, category_name: str, headline: str) -> bytes:
+        base = Image.open(io.BytesIO(raw_bytes)).convert("RGBA")
+        base = ImageOps.fit(base, (1200, 800), method=Image.Resampling.LANCZOS)
+
+        # Smooth dark gradient scrim over bottom 280px
+        overlay = Image.new("RGBA", base.size, (0, 0, 0, 0))
+        odraw = ImageDraw.Draw(overlay)
+        for y in range(480, 800):
+            alpha = int(235 * min(1.0, (y - 480) / 140.0))
+            odraw.line([(0, y), (1200, y)], fill=(11, 17, 32, alpha))
+
+        combined = Image.alpha_composite(base, overlay).convert("RGB")
+        draw = ImageDraw.Draw(combined)
+
+        font_badge = _load_font(20, bold=True)
+        font_title = _load_font(34, bold=True)
+        font_footer = _load_font(18, bold=False)
+
+        badge = category_name.upper()
+        draw.rounded_rectangle([(56, 540), (80 + len(badge) * 13, 578)], radius=14, fill="#38BDF8")
+        draw.text((70, 548), badge, font=font_badge, fill="#0B1120")
+
+        y = 598
+        for line in textwrap.wrap(headline.strip(), width=54)[:3]:
+            draw.text((56, y), line, font=font_title, fill="#F8FAFC")
+            y += 44
+
+        draw.text((56, 750), "AI Engineering Digest  •  Curated by Md Aman Alam", font=font_footer, fill="#94A3B8")
+
+        buf = io.BytesIO()
+        combined.save(buf, format="PNG")
+        return buf.getvalue()
+
+    def generate(
+        self,
+        post_text: str,
+        category_name: str = "Artificial Intelligence",
+        headline: str = "",
+        router: LLMRouter | None = None,
+    ) -> tuple[bytes, str, str] | None:
+        """Return (png_bytes, filename, 'image/png') or None if unconfigured."""
+        if not self.account_id or not self.api_token:
+            return None
+
+        prompt = self._build_visual_prompt(post_text, router or LLMRouter())
+        url = f"https://api.cloudflare.com/client/v4/accounts/{self.account_id}/ai/run/{self.MODEL}"
+        headers = {
+            "Authorization": f"Bearer {self.api_token}",
+            "Content-Type": "application/json",
+        }
+
+        with httpx.Client(timeout=self.timeout) as client:
+            resp = client.post(url, headers=headers, json={"prompt": prompt, "steps": 4})
+            resp.raise_for_status()
+            data = resp.json()
+
+        b64_img = data.get("result", {}).get("image")
+        if not b64_img:
+            raise RuntimeError(f"Cloudflare returned no image payload: {data}")
+
+        raw_bytes = base64.b64decode(b64_img)
+        final_png = self._overlay_banner(raw_bytes, category_name, headline or post_text.splitlines()[0])
+        logger.info("Generated Lucid Origin + headline banner (%d bytes, image/png)", len(final_png))
+        return final_png, "editorial-card.png", "image/png"

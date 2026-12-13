@@ -40,6 +40,10 @@ class Settings(BaseSettings):
     buffer_channel_id: str = Field(default="")
     linkedin_profile_url: str = Field(default="", description="Personal profile URL appended to Page posts")
 
+    # Cloudflare Workers AI (Free FLUX.1-schnell Image Generation)
+    cloudflare_account_id: str = Field(default="")
+    cloudflare_api_token: str = Field(default="")
+
     # Telegram
     telegram_bot_token: str = Field(default="")
     telegram_chat_id: str = Field(default="")
@@ -59,6 +63,7 @@ class Settings(BaseSettings):
             self.linkedin_client_secret,
             self.oauth_login_secret,
             self.buffer_api_key,
+            self.cloudflare_api_token,
             self.telegram_bot_token,
         ]
         return [value for value in candidates if value and len(value) >= 6]
