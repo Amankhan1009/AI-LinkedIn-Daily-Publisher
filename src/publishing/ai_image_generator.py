@@ -118,26 +118,39 @@ class CloudflareImageGenerator:
 
 
 def fetch_article_og_image(article_url: str, timeout: float = 12.0) -> tuple[bytes, str, str] | None:
-    """Try fetching the official release/benchmark cover image (og:image) for model launches."""
+    """Extract the best real chart/image from an article (preferring in-body diagrams over generic thumbnails)."""
     headers = {"User-Agent": "Mozilla/5.0 (compatible; LinkedAIDaily/1.0)"}
+    skip_words = ("avatar", "logo", "icon", "badge", "emoji", "social-thumbnails", ".svg")
     try:
         with httpx.Client(timeout=timeout, follow_redirects=True, headers=headers) as client:
             page = client.get(article_url)
             if page.status_code >= 400 or "text/html" not in page.headers.get("content-type", ""):
                 return None
-            match = re.search(
+
+            base_url = str(page.url)
+            candidates: list[str] = []
+            for m in re.finditer(r'<img[^>]+src=["\']([^"\']+)["\']', page.text, re.IGNORECASE):
+                src = urljoin(base_url, m.group(1).strip())
+                if not any(w in src.lower() for w in skip_words):
+                    candidates.append(src)
+
+            og = re.search(
                 r'<meta[^>]+(?:property=["\']og:image["\']|name=["\']twitter:image["\'])[^>]+content=["\']([^"\']+)["\']',
                 page.text,
                 re.IGNORECASE,
             )
-            if not match:
-                return None
-            img_url = urljoin(str(page.url), match.group(1).strip())
-            img_resp = client.get(img_url)
-            ctype = img_resp.headers.get("content-type", "").split(";")[0].strip().lower()
-            if img_resp.status_code >= 400 or ctype not in {"image/jpeg", "image/png", "image/webp"} or len(img_resp.content) < 15_000:
-                return None
-            ext = "png" if ctype == "image/png" else "jpg"
-            return img_resp.content, f"release-cover.{ext}", ctype
+            if og:
+                candidates.append(urljoin(base_url, og.group(1).strip()))
+
+            for img_url in candidates[:8]:
+                try:
+                    img_resp = client.get(img_url)
+                    ctype = img_resp.headers.get("content-type", "").split(";")[0].strip().lower()
+                    if img_resp.status_code < 400 and ctype in {"image/jpeg", "image/png", "image/webp"} and len(img_resp.content) >= 30_000:
+                        ext = "png" if ctype == "image/png" else "jpg"
+                        return img_resp.content, f"release-cover.{ext}", ctype
+                except httpx.HTTPError:
+                    continue
+            return None
     except httpx.HTTPError:
         return None
