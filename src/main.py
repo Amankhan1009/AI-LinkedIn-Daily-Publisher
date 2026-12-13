@@ -84,6 +84,16 @@ def run_pipeline(dry_run: bool = False, trigger_source: str = "cli", category_ov
             for candidate in sources:
                 if len(candidate.excerpt) < 350:
                     continue
+                try:
+                    with httpx.Client(timeout=8.0, follow_redirects=True) as hc:
+                        hr = hc.head(candidate.url)
+                        if hr.status_code >= 400:
+                            hr = hc.get(candidate.url)
+                        if hr.status_code >= 400:
+                            logger.info("Skipping unreachable source (%s): %s", hr.status_code, candidate.url)
+                            continue
+                except httpx.HTTPError:
+                    continue
                 is_dup, vec = dedup.is_duplicate(repo, f"{candidate.title}. {candidate.excerpt}")
                 if not is_dup:
                     chosen_source = candidate
