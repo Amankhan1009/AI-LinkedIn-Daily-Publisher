@@ -27,3 +27,10 @@
 - **Chosen:** Direct LinkedIn Posts API with a Render Free Tier FastAPI OAuth endpoint and Telegram Bot expiry alerts.
 - **Reason:** Zero third-party posting caps, full API control, and one-tap phone re-authentication.
 - **Cost:** `$0`.
+
+## ADR-005: Buffer GraphQL API for Separate LinkedIn Page Publishing
+- **Problem:** Direct LinkedIn API (`w_member_social`) only posts to a personal profile, which would bury the user's own project posts. Posting to a separate LinkedIn Page directly requires formal Community Management API approval.
+- **Alternatives:** Personal profile + Featured pins, Buffer Free Plan GraphQL API (`createPost`).
+- **Chosen:** `BufferPublisher` (`src/publishing/buffer_client.py`) targeting a separate LinkedIn Page, with `LINKEDIN_PROFILE_URL` attribution footer.
+- **Reason:** Buffer holds official partner approval for LinkedIn Pages on its `$0/month` free plan and eliminates 60-day manual OAuth renewals.
+- **Cost:** `$0`.

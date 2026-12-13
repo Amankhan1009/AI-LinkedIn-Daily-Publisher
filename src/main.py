@@ -12,6 +12,7 @@ from src.generation.generator import PostGenerator
 from src.generation.quality_gate import QualityGate
 from pathlib import Path
 from src.publishing.card_generator import TakeawayCardGenerator
+from src.publishing.buffer_client import BufferPublisher
 from src.publishing.linkedin_client import LinkedInPublisher
 from src.research.arxiv_client import fetch_recent_papers
 from src.research.category_selector import select_next_assignment
@@ -56,7 +57,8 @@ def run_pipeline(dry_run: bool = False, trigger_source: str = "cli", category_ov
         repo = Repository(conn)
         try:
             if not dry_run:
-                check_token_expiry_and_notify(repo, notifier)
+                if not settings.buffer_api_key:
+                    check_token_expiry_and_notify(repo, notifier)
                 ist_weekday = datetime.now(ZoneInfo("Asia/Kolkata")).weekday()
                 if not force and ist_weekday not in ALLOWED_IST_WEEKDAYS:
                     logger.info("Skipping publish: today (IST weekday=%d) is not Mon/Wed/Fri.", ist_weekday)
@@ -138,6 +140,8 @@ def run_pipeline(dry_run: bool = False, trigger_source: str = "cli", category_ov
                 raise RuntimeError(f"QualityGate rejected post: {qc.deterministic_errors or qc.critic}")
 
             final_text = draft.render_full_post()
+            if settings.linkedin_profile_url:
+                final_text = f"{final_text}\n\nCurated by Aman Khan • {settings.linkedin_profile_url}"
             post_embedding = dedup.embed_text(final_text)
 
             fetched_image = TakeawayCardGenerator().render(category["name"], draft)
@@ -150,7 +154,10 @@ def run_pipeline(dry_run: bool = False, trigger_source: str = "cli", category_ov
             status = "DRAFT"
             published_at = None
             if not dry_run:
-                linkedin_urn = LinkedInPublisher().publish_post(repo, final_text, image_bytes=image_bytes, image_content_type=image_content_type)
+                if settings.buffer_api_key and settings.buffer_channel_id:
+                    linkedin_urn = BufferPublisher().publish_post(final_text)
+                else:
+                    linkedin_urn = LinkedInPublisher().publish_post(repo, final_text, image_bytes=image_bytes, image_content_type=image_content_type)
                 status = "PUBLISHED"
                 published_at = datetime.now(timezone.utc)
                 repo.mark_category_used(category["id"])

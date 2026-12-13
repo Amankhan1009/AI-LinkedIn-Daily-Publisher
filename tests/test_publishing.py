@@ -1,3 +1,4 @@
+from src.publishing.buffer_client import BufferPublisher
 """Offline unit tests for Milestone 5 LinkedIn publishing, OAuth security, and Telegram alerts."""
 
 from datetime import datetime, timedelta, timezone
@@ -92,3 +93,16 @@ def test_takeaway_card_generator_renders_png() -> None:
     img_bytes, name, ctype = TakeawayCardGenerator().render("AI Evaluation", draft)
     assert ctype == "image/png"
     assert img_bytes[:8] == b"\x89PNG\r\n\x1a\n"
+
+
+def test_buffer_publisher_publishes_successfully() -> None:
+    mock_resp = MagicMock()
+    mock_resp.raise_for_status.return_value = None
+    mock_resp.json.return_value = {"data": {"createPost": {"post": {"id": "buf-123", "status": "sent"}}}}
+
+    with patch("src.publishing.buffer_client.httpx.Client") as mock_client_cls:
+        mock_http = mock_client_cls.return_value.__enter__.return_value
+        mock_http.post.return_value = mock_resp
+        post_id = BufferPublisher(api_key="buf-key", channel_id="chan-1").publish_post("Hello Page!")
+
+    assert post_id == "buf-123"

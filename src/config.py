@@ -35,6 +35,11 @@ class Settings(BaseSettings):
     oauth_login_secret: str = Field(default="", description="Shared secret protecting mobile OAuth login")
     oauth_base_url: str = Field(default="", description="Public Render URL, e.g. https://linkedai-oauth.onrender.com")
 
+    # Buffer (Separate LinkedIn Page Publishing)
+    buffer_api_key: str = Field(default="")
+    buffer_channel_id: str = Field(default="")
+    linkedin_profile_url: str = Field(default="", description="Personal profile URL appended to Page posts")
+
     # Telegram
     telegram_bot_token: str = Field(default="")
     telegram_chat_id: str = Field(default="")
@@ -53,6 +58,7 @@ class Settings(BaseSettings):
             self.tavily_api_key,
             self.linkedin_client_secret,
             self.oauth_login_secret,
+            self.buffer_api_key,
             self.telegram_bot_token,
         ]
         return [value for value in candidates if value and len(value) >= 6]
