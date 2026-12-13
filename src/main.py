@@ -241,9 +241,15 @@ def run_pipeline(dry_run: bool = False, trigger_source: str = "cli", category_ov
             )
             if not dry_run:
                 critic_score = qc.critic.score if qc.critic else 0.0
+                post_link = (
+                    f"https://www.linkedin.com/feed/update/{linkedin_urn}/"
+                    if str(linkedin_urn).startswith("urn:li:")
+                    else "https://www.linkedin.com/company/145603966/posts/"
+                )
                 notifier.send_message(
                     f"LinkedAI Daily PUBLISHED ({category['name']} | {content_format} | Critic {critic_score:.1f}/10)\n\n"
                     f"{draft.hook[:140]}\n\n"
+                    f"View post: {post_link}\n"
                     f"ID: {linkedin_urn}"
                 )
             return final_text
