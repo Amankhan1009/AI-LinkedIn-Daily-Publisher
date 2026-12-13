@@ -77,3 +77,18 @@ def test_telegram_notifier_sends_expiry_alert() -> None:
     payload = mock_http.post.call_args.kwargs["json"]
     assert "7 day(s)" in payload["text"]
     assert "example.onrender.com" in payload["text"]
+
+def test_takeaway_card_generator_renders_png() -> None:
+    from src.generation.schemas import LinkedInPostDraft
+    from src.publishing.card_generator import TakeawayCardGenerator
+
+    draft = LinkedInPostDraft(
+        hook="Evaluating AI agents requires checking every tool call.",
+        body="→ Log tool schemas\n→ Verify arguments\n→ Measure latency",
+        takeaway="Test trajectories, not just final answers.",
+        hashtags=["AIEvaluation", "AIAgents"],
+        source_urls=["https://example.com"],
+    )
+    img_bytes, name, ctype = TakeawayCardGenerator().render("AI Evaluation", draft)
+    assert ctype == "image/png"
+    assert img_bytes[:8] == b"\x89PNG\r\n\x1a\n"

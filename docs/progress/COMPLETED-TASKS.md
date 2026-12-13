@@ -8,7 +8,7 @@
 ## 2026-12-13 — Milestone 6 Verified
 - **M6-T1 (Orchestrator):** Built `src/main.py` and `tests/test_main_pipeline.py`.
 - **M6-T2 (Anti-Hallucination & Voice):** Added cross-model Critic (`Gemini` ↔ `Groq`), single-source grounding, `1,100–1,200` char excerpts, and scannable LinkedIn formatting.
-- **M6-T3 (Verification):** `pytest -v` (`19 passed in 0.36s`) and live `--dry-run` passed on first try.
+- **M6-T3 (Verification & Images):** Added `ArticleImageFetcher` (`og:image` extractor + LinkedIn `/rest/images` upload); `pytest -v` (`20 passed in 0.23s`) and live `--dry-run` on `LLM Security` passed on first try.
 
 ## 2026-12-08 — Milestone 5 Verified
 - **M5-T1 (Telegram Notifier):** Built `src/utils/telegram_notifier.py` for expiry warnings and failure alerts.

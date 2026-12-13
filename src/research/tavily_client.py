@@ -34,7 +34,7 @@ class TavilyClient:
             "search_depth": search_depth,
             "days": days,
             "include_answer": False,
-            "exclude_domains": ["linkedin.com", "quora.com", "pinterest.com", "wikipedia.org"],
+            "exclude_domains": ["linkedin.com", "quora.com", "pinterest.com", "wikipedia.org", "x.com", "twitter.com", "reddit.com"],
         }
 
         with httpx.Client(timeout=self.timeout) as client:

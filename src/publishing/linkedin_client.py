@@ -1,4 +1,4 @@
-"""Official LinkedIn Posts API client (/rest/posts)."""
+"""Official LinkedIn Posts API client (/rest/posts) with optional image upload."""
 
 import logging
 from datetime import datetime, timezone
@@ -9,6 +9,7 @@ from src.utils.security import decrypt_token
 
 logger = logging.getLogger(__name__)
 LINKEDIN_POSTS_URL = "https://api.linkedin.com/rest/posts"
+LINKEDIN_IMAGES_INIT_URL = "https://api.linkedin.com/rest/images?action=initializeUpload"
 
 
 class LinkedInTokenExpiredError(RuntimeError):
@@ -16,14 +17,48 @@ class LinkedInTokenExpiredError(RuntimeError):
 
 
 class LinkedInPublisher:
-    """Publishes text posts to a personal LinkedIn profile via Posts API."""
+    """Publishes text or image+text posts to a personal LinkedIn profile via Posts API."""
 
     def __init__(self, api_version: str = "202610", timeout: float = 20.0) -> None:
         self.api_version = api_version
         self.timeout = timeout
 
-    def publish_post(self, repo: Repository, post_text: str) -> str:
-        """Publish post_text to LinkedIn and return the created Post URN."""
+    def _upload_image(
+        self,
+        client: httpx.Client,
+        headers: dict[str, str],
+        author_urn: str,
+        image_bytes: bytes,
+        content_type: str = "image/jpeg",
+    ) -> str:
+        """Initialize a LinkedIn image upload, PUT bytes, and return urn:li:image:..."""
+        init_resp = client.post(
+            LINKEDIN_IMAGES_INIT_URL,
+            headers=headers,
+            json={"initializeUploadRequest": {"owner": author_urn}},
+        )
+        init_resp.raise_for_status()
+        value = init_resp.json()["value"]
+        upload_url = value["uploadUrl"]
+        image_urn = value["image"]
+
+        put_resp = client.put(
+            upload_url,
+            content=image_bytes,
+            headers={"Authorization": headers["Authorization"], "Content-Type": content_type},
+        )
+        put_resp.raise_for_status()
+        logger.info("Uploaded image to LinkedIn (urn=%s)", image_urn)
+        return image_urn
+
+    def publish_post(
+        self,
+        repo: Repository,
+        post_text: str,
+        image_bytes: bytes | None = None,
+        image_content_type: str = "image/jpeg",
+    ) -> str:
+        """Publish post_text (and optional image_bytes) to LinkedIn and return Post URN."""
         token_row = repo.get_oauth_token(provider="linkedin")
         if not token_row:
             raise LinkedInTokenExpiredError("No LinkedIn OAuth token found in database.")
@@ -44,7 +79,7 @@ class LinkedInPublisher:
             "X-Restli-Protocol-Version": "2.0.0",
             "Linkedin-Version": self.api_version,
         }
-        payload = {
+        payload: dict = {
             "author": author_urn,
             "commentary": post_text,
             "visibility": "PUBLIC",
@@ -58,6 +93,10 @@ class LinkedInPublisher:
         }
 
         with httpx.Client(timeout=self.timeout) as client:
+            if image_bytes:
+                image_urn = self._upload_image(client, headers, author_urn, image_bytes, content_type=image_content_type)
+                payload["content"] = {"media": {"id": image_urn}}
+
             response = client.post(LINKEDIN_POSTS_URL, headers=headers, json=payload)
             if response.status_code == 401:
                 raise LinkedInTokenExpiredError("LinkedIn API returned 401 Unauthorized.")

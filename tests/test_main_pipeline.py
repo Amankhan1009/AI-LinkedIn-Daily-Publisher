@@ -14,7 +14,7 @@ def test_run_pipeline_dry_run_succeeds_end_to_end() -> None:
     sample_source = SearchResult(
         title="AI Agent Evaluation Guide",
         url="https://example.com/eval-guide",
-        excerpt="Evaluating tool-calling agents requires deterministic trajectory checks.",
+        excerpt="Evaluating tool-calling agents requires deterministic trajectory checks. " * 6,
         score=0.9,
     )
     sample_draft = LinkedInPostDraft(
@@ -42,6 +42,7 @@ def test_run_pipeline_dry_run_succeeds_end_to_end() -> None:
         patch("src.main.Deduplicator") as mock_dedup_cls,
         patch("src.main.PostGenerator") as mock_gen_cls,
         patch("src.main.QualityGate") as mock_gate_cls,
+        patch("src.main.TakeawayCardGenerator") as mock_img_cls,
     ):
         mock_get_conn.return_value.__enter__.return_value = mock_conn
         mock_tavily_cls.return_value.search.return_value = [sample_source]
@@ -49,6 +50,7 @@ def test_run_pipeline_dry_run_succeeds_end_to_end() -> None:
         mock_dedup_cls.return_value.embed_text.return_value = [0.2] * 768
         mock_gen_cls.return_value.generate.return_value = (sample_draft, "gemini:gemini-2.5-flash")
         mock_gate_cls.return_value.evaluate.return_value = sample_qc
+        mock_img_cls.return_value.render.return_value = (b"png", "card.png", "image/png")
 
         output = run_pipeline(dry_run=True, trigger_source="pytest")
 

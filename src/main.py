@@ -9,6 +9,8 @@ from src.db.connection import get_connection
 from src.db.repository import Repository
 from src.generation.generator import PostGenerator
 from src.generation.quality_gate import QualityGate
+from pathlib import Path
+from src.publishing.card_generator import TakeawayCardGenerator
 from src.publishing.linkedin_client import LinkedInPublisher
 from src.research.arxiv_client import fetch_recent_papers
 from src.research.category_selector import select_next_assignment
@@ -70,6 +72,8 @@ def run_pipeline(dry_run: bool = False, trigger_source: str = "cli", category_ov
             chosen_source = None
             topic_embedding: list[float] = []
             for candidate in sources:
+                if len(candidate.excerpt) < 350:
+                    continue
                 is_dup, vec = dedup.is_duplicate(repo, f"{candidate.title}. {candidate.excerpt}")
                 if not is_dup:
                     chosen_source = candidate
@@ -130,11 +134,17 @@ def run_pipeline(dry_run: bool = False, trigger_source: str = "cli", category_ov
             final_text = draft.render_full_post()
             post_embedding = dedup.embed_text(final_text)
 
+            fetched_image = TakeawayCardGenerator().render(category["name"], draft)
+            image_bytes = fetched_image[0] if fetched_image else None
+            image_content_type = fetched_image[2] if fetched_image else "image/jpeg"
+            if dry_run and fetched_image:
+                Path("/tmp/preview_linkedin_image.png").write_bytes(image_bytes)
+                logger.info("Saved preview image to /tmp/preview_linkedin_image.png (%s)", fetched_image[1])
             linkedin_urn = None
             status = "DRAFT"
             published_at = None
             if not dry_run:
-                linkedin_urn = LinkedInPublisher().publish_post(repo, final_text)
+                linkedin_urn = LinkedInPublisher().publish_post(repo, final_text, image_bytes=image_bytes, image_content_type=image_content_type)
                 status = "PUBLISHED"
                 published_at = datetime.now(timezone.utc)
                 repo.mark_category_used(category["id"])

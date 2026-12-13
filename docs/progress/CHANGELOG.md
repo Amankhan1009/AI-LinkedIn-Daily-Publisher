@@ -6,7 +6,7 @@
 - **Files Affected:** `src/config.py`, `.env.example`, `src/main.py`, `src/research/*`, `src/generation/*`, `tests/test_main_pipeline.py`, `docs/progress/*`
 
 ## [2026-12-13] — Milestone 6 Verified
-- **Changed:** Completed `src/main.py`, cross-model Critic, Groq JSON recovery, and single-source grounding; verified `19 passed in 0.36s` and clean live `--dry-run`.
+- **Changed:** Completed `src/main.py`, cross-model Critic, Groq JSON recovery, single-source grounding, and `ArticleImageFetcher` (`og:image`); verified `20 passed in 0.23s` and clean live `--dry-run`.
 - **Why:** Ensure zero unsupported claims and consistent scannable LinkedIn quality before automation.
 - **Files Affected:** `src/config.py`, `.env.example`, `src/main.py`, `src/generation/*`, `src/research/tavily_client.py`, `tests/test_main_pipeline.py`, `docs/progress/*`
 

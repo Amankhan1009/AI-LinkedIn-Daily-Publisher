@@ -26,6 +26,7 @@ class Settings(BaseSettings):
 
     # Research
     tavily_api_key: str = Field(default="", description="Tavily Search API key")
+    unsplash_access_key: str = Field(default="", description="Optional Pexels API key for real post images")
 
     # LinkedIn & Mobile OAuth
     linkedin_client_id: str = Field(default="")

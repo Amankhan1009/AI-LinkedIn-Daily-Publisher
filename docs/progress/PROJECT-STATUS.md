@@ -8,5 +8,5 @@
 - **In-Progress Milestones:** None (awaiting user approval for M7)
 - **Pending Milestones:** M7 (Daily IST Automation + Render/Telegram/LinkedIn Setup), M8 (Optional Streamlit Dashboard)
 - **Current Blockers:** None
-- **Last Successfully Verified Task:** M6 verified (`19 passed in 0.36s`; live `--dry-run` passed on first try with Gemini Writer + Groq cross-model Critic + single primary source grounding)
+- **Last Successfully Verified Task:** M6 verified (`20 passed in 0.23s`; live `--dry-run` on `LLM Security` succeeded with Gemini Writer, Groq cross-model Critic, and `ArticleImageFetcher` `og:image` extraction)
 - **Immediate Next Task:** Push M6 to GitHub and await user's explicit command to begin Milestone 7
