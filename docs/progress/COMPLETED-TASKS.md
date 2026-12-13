@@ -5,6 +5,11 @@
 - **M6-T2 (API Model Updates):** Updated to `gemini-embedding-001` and `gemini-3.5-flash-lite`; excluded low-signal domains in Tavily.
 - **M6-T3 (Verification):** `pytest -v` (`19 passed in 0.35s`) and live `python3 -m src.main --dry-run` generated and saved a verified Transformer Attention post to Neon.
 
+## 2026-12-13 — Milestone 7 Verified (Production Live)
+- **M7-T1 (Automation & Hosting):** Added `.github/workflows/daily_publish.yml` (Mon/Wed/Fri 09:00 IST), `render.yaml`, and Mon/Wed/Fri IST weekday guard in `src/main.py`.
+- **M7-T2 (Integrations):** Deployed Render service, connected Telegram Bot (`@linkedai_daily_aman_bot`), connected `AI Engineering Digest` Page via `BufferPublisher`, and added Cloudflare `Leonardo Lucid Origin` + `Pillow` banners + `Frontier AI Model Releases` official lab search.
+- **M7-T3 (Verification):** `pytest -v` (`21 passed`) and GitHub Actions workflow `#1` succeeded in 35s.
+
 ## 2026-12-13 — Milestone 6 Verified
 - **M6-T1 (Orchestrator):** Built `src/main.py` and `tests/test_main_pipeline.py`.
 - **M6-T2 (Anti-Hallucination & Voice):** Added cross-model Critic (`Gemini` ↔ `Groq`), single-source grounding, `1,100–1,200` char excerpts, and scannable LinkedIn formatting.

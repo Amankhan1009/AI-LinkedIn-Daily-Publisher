@@ -5,6 +5,11 @@
 - **Why:** Complete end-to-end pipeline and validate real API integration before scheduling automation.
 - **Files Affected:** `src/config.py`, `.env.example`, `src/main.py`, `src/research/*`, `src/generation/*`, `tests/test_main_pipeline.py`, `docs/progress/*`
 
+## [2026-12-13] — Milestone 7 Verified & Live
+- **Changed:** Deployed Render service, added `BufferPublisher`, `CloudflareImageGenerator` (`@cf/leonardo/lucid-origin`), `Frontier AI Model Releases` official lab search, and verified GitHub Actions workflow `#1` (`35s`).
+- **Why:** Automate Mon/Wed/Fri IST publishing to separate `AI Engineering Digest` LinkedIn Page at `$0/month`.
+- **Files Affected:** `.github/workflows/daily_publish.yml`, `render.yaml`, `src/main.py`, `src/config.py`, `src/db/*`, `src/publishing/*`, `src/research/tavily_client.py`, `tests/*`, `docs/progress/*`
+
 ## [2026-12-13] — Milestone 6 Verified
 - **Changed:** Completed `src/main.py`, cross-model Critic, Groq JSON recovery, single-source grounding, and `ArticleImageFetcher` (`og:image`); verified `20 passed in 0.23s` and clean live `--dry-run`.
 - **Why:** Ensure zero unsupported claims and consistent scannable LinkedIn quality before automation.

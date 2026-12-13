@@ -1,10 +1,11 @@
 # Current Work
 
-- **Working On:** Milestone 7 — Mon/Wed/Fri IST Automation, Render Mobile OAuth & Live Setup
-- **Why:** Automate the verified pipeline 3 days/week (Mon/Wed/Fri in IST) at `$0/month` and deploy the mobile OAuth callback server + Telegram alerts.
-- **Exact Current Task:** Add `.github/workflows/daily_publish.yml`, `render.yaml`, and the Mon/Wed/Fri IST weekday guard in `src/main.py`.
-- **Files to Create / Modify:**
-  - `.github/workflows/daily_publish.yml`
-  - `render.yaml`
-  - `src/main.py` (IST Mon/Wed/Fri guard + `--force` flag)
-- **Next Action:** User creates files, runs `pytest -v`, pushes to `main`, and then we configure Telegram, Render, LinkedIn, and `cron-job.org`.
+- **Working On:** Milestone 7 Completed — awaiting user decision on optional Milestone 8 (Streamlit Dashboard)
+- **Completed in M7:**
+  - Deployed Render Free Tier server (`https://ai-linkedin-daily-publisher.onrender.com`) for mobile OAuth & `/cards/{id}.png` image hosting.
+  - Connected Telegram Bot (`@linkedai_daily_aman_bot`) for alerts.
+  - Created `AI Engineering Digest` LinkedIn Page and connected `BufferPublisher` (`src/publishing/buffer_client.py`).
+  - Added `CloudflareImageGenerator` (`@cf/leonardo/lucid-origin` + `Pillow` banner) and `fetch_article_og_image` (in-article chart extractor).
+  - Added 20th AI category (`Frontier AI Model Releases`) prioritizing official AI lab domains & live news.
+  - Verified GitHub Actions `AI LinkedIn Publisher (Mon-Wed-Fri IST) #1` (`35s`, green checkmark).
+- **Next Action:** Push `docs/progress/` update, then either start Milestone 8 (Streamlit Dashboard) or wrap up.
