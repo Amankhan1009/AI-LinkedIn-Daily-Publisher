@@ -131,7 +131,7 @@ class CloudflareImageGenerator:
 def fetch_article_og_image(article_url: str, timeout: float = 12.0) -> tuple[bytes, str, str] | None:
     """Extract the best real chart/image from an article (preferring in-body diagrams over generic thumbnails)."""
     headers = {"User-Agent": "Mozilla/5.0 (compatible; LinkedAIDaily/1.0)"}
-    skip_words = ("avatar", "logo", "icon", "badge", "emoji", "social-thumbnails", ".svg")
+    skip_words = ("avatar", "logo", "icon", "badge", "emoji", "social-thumbnails", "opengraph", "githubassets", ".svg")
     try:
         with httpx.Client(timeout=timeout, follow_redirects=True, headers=headers) as client:
             page = client.get(article_url)
@@ -151,7 +151,9 @@ def fetch_article_og_image(article_url: str, timeout: float = 12.0) -> tuple[byt
                 re.IGNORECASE,
             )
             if og:
-                candidates.append(urljoin(base_url, og.group(1).strip()))
+                og_url = urljoin(base_url, og.group(1).strip())
+                if not any(w in og_url.lower() for w in skip_words):
+                    candidates.append(og_url)
 
             for img_url in candidates[:8]:
                 try:
