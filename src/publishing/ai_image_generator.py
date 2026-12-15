@@ -133,7 +133,7 @@ def fetch_article_og_image(article_url: str, timeout: float = 12.0) -> tuple[byt
     try:
         with httpx.Client(timeout=timeout, follow_redirects=True, headers=headers) as client:
             page = client.get(article_url)
-            if page.status_code >= 400 or "text/html" not in page.headers.get("content-type", ""):
+            if not isinstance(page.status_code, int) or page.status_code >= 400 or "text/html" not in str(page.headers.get("content-type", "")) :
                 return None
 
             base_url = str(page.url)
@@ -161,5 +161,5 @@ def fetch_article_og_image(article_url: str, timeout: float = 12.0) -> tuple[byt
                 except httpx.HTTPError:
                     continue
             return None
-    except httpx.HTTPError:
+    except Exception:
         return None
