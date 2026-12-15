@@ -96,16 +96,25 @@ class CloudflareImageGenerator:
             return None
 
         prompt = self._build_visual_prompt(post_text, router or LLMRouter())
-        url = f"https://api.cloudflare.com/client/v4/accounts/{self.account_id}/ai/run/{self.MODEL}"
         headers = {
             "Authorization": f"Bearer {self.api_token}",
             "Content-Type": "application/json",
         }
-
-        with httpx.Client(timeout=self.timeout) as client:
-            resp = client.post(url, headers=headers, json={"prompt": prompt, "steps": 4})
-            resp.raise_for_status()
-            data = resp.json()
+        data = None
+        last_exc = None
+        for model_id in (self.MODEL, "@cf/black-forest-labs/flux-1-schnell"):
+            url = f"https://api.cloudflare.com/client/v4/accounts/{self.account_id}/ai/run/{model_id}"
+            try:
+                with httpx.Client(timeout=self.timeout) as client:
+                    resp = client.post(url, headers=headers, json={"prompt": prompt, "steps": 4})
+                    resp.raise_for_status()
+                    data = resp.json()
+                    break
+            except Exception as exc:
+                last_exc = exc
+                logger.warning("Cloudflare model %s failed (%s); trying next.", model_id, exc)
+        if data is None:
+            raise RuntimeError(f"All Cloudflare image models failed: {last_exc}")
 
         b64_img = data.get("result", {}).get("image")
         if not b64_img:
