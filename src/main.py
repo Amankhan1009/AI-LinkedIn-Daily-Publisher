@@ -76,10 +76,10 @@ def run_pipeline(dry_run: bool = False, trigger_source: str = "cli", category_ov
                 if not force:
                     with repo.conn.cursor() as cur:
                         cur.execute(
-                            "SELECT 1 FROM posts WHERE status = 'PUBLISHED' AND published_at >= NOW() - INTERVAL '20 hours' LIMIT 1"
+                            "SELECT 1 FROM posts WHERE status = 'PUBLISHED' AND published_at >= NOW() - INTERVAL '6 hours' LIMIT 1"
                         )
                         if cur.fetchone():
-                            logger.info("Skipping publish: a post was already published within the last 20 hours.")
+                            logger.info("Skipping publish: a post was already published within the last 6 hours.")
                             return "SKIPPED_RECENTLY_PUBLISHED"
 
             category, content_format = select_next_assignment(repo)
