@@ -67,10 +67,14 @@ def run_pipeline(dry_run: bool = False, trigger_source: str = "cli", category_ov
             if not dry_run:
                 if not settings.buffer_api_key:
                     check_token_expiry_and_notify(repo, notifier)
-                ist_weekday = datetime.now(ZoneInfo("Asia/Kolkata")).weekday()
-                if not force and ist_weekday not in ALLOWED_IST_WEEKDAYS:
-                    logger.info("Skipping publish: today (IST weekday=%d) is not Mon/Wed/Fri.", ist_weekday)
-                    return "SKIPPED_NON_SCHEDULE_DAY"
+                if not force:
+                    with repo.conn.cursor() as cur:
+                        cur.execute(
+                            "SELECT 1 FROM posts WHERE status = 'PUBLISHED' AND published_at >= NOW() - INTERVAL '20 hours' LIMIT 1"
+                        )
+                        if cur.fetchone():
+                            logger.info("Skipping publish: a post was already published within the last 20 hours.")
+                            return "SKIPPED_RECENTLY_PUBLISHED"
 
             category, content_format = select_next_assignment(repo)
             if category_override:
