@@ -33,6 +33,12 @@ OFFICIAL_AI_LAB_DOMAINS = [
     "ai.meta.com", "deepseek.com", "qwenlm.github.io", "mistral.ai",
     "x.ai", "huggingface.co",
 ]
+TRUSTED_AI_DOMAINS = OFFICIAL_AI_LAB_DOMAINS + [
+    "nvidia.com", "developer.nvidia.com", "microsoft.com", "aws.amazon.com", "cloud.google.com",
+    "arxiv.org", "mit.edu", "stanford.edu", "berkeley.edu", "acm.org", "ieee.org", "nature.com",
+    "github.blog", "langchain.com", "blog.langchain.dev", "llamaindex.ai", "lilianweng.github.io",
+    "technologyreview.com", "arstechnica.com", "wired.com", "techcrunch.com", "venturebeat.com",
+]
 
 
 def check_token_expiry_and_notify(repo: Repository, notifier: TelegramNotifier) -> None:
@@ -97,9 +103,9 @@ def run_pipeline(dry_run: bool = False, trigger_source: str = "cli", category_ov
                     include_domains=OFFICIAL_AI_LAB_DOMAINS,
                 )
                 if not sources:
-                    sources = tavily.search(query, max_results=7, days=7, topic="news")
+                    sources = tavily.search(query, max_results=7, days=14, topic="news", include_domains=TRUSTED_AI_DOMAINS)
             else:
-                sources = tavily.search(query, max_results=7, days=21)
+                sources = tavily.search(query, max_results=7, days=21, include_domains=TRUSTED_AI_DOMAINS)
             if "Research Paper" in category["name"] or not sources:
                 sources = fetch_recent_papers(max_results=5) + sources
 

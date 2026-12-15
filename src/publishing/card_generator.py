@@ -76,7 +76,7 @@ class TakeawayCardGenerator:
             y += 10
 
         # Footer
-        draw.text((84, 534), "AI LinkedIn Daily  •  Grounded Technical Insights", font=font_footer, fill="#64748B")
+        draw.text((84, 534), "AI Engineering Digest  •  Curated by Md Aman Alam", font=font_footer, fill="#94A3B8")
 
         buf = io.BytesIO()
         img.save(buf, format="PNG")
