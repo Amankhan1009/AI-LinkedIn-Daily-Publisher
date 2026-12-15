@@ -31,7 +31,7 @@ ALLOWED_IST_WEEKDAYS = {0, 2, 4}  # Mon, Wed, Fri
 OFFICIAL_AI_LAB_DOMAINS = [
     "openai.com", "anthropic.com", "blog.google", "deepmind.google",
     "ai.meta.com", "deepseek.com", "qwenlm.github.io", "mistral.ai",
-    "x.ai", "huggingface.co",
+    "x.ai",
 ]
 TRUSTED_AI_DOMAINS = OFFICIAL_AI_LAB_DOMAINS + [
     "nvidia.com", "developer.nvidia.com", "microsoft.com", "aws.amazon.com", "cloud.google.com",
@@ -190,7 +190,7 @@ def run_pipeline(dry_run: bool = False, trigger_source: str = "cli", category_ov
                 final_text = f"{final_text}\n\nCurated by Md Aman Alam • {settings.linkedin_profile_url}"
             post_embedding = dedup.embed_text(final_text)
 
-            fetched_image = fetch_article_og_image(chosen_source.url)
+            fetched_image = fetch_article_og_image(chosen_source.url) if is_release else None
             try:
                 if not fetched_image:
                     fetched_image = CloudflareImageGenerator().generate(final_text, category_name=category["name"], headline=draft.hook, router=generator.router)
