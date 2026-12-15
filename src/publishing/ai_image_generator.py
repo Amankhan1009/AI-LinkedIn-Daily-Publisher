@@ -41,8 +41,10 @@ class CloudflareImageGenerator:
     def _build_visual_prompt(self, post_text: str, router: LLMRouter) -> str:
         res, _ = router.generate_structured(
             system_prompt=(
-                "Write a vivid, modern editorial tech-illustration prompt that visually represents this AI LinkedIn post. "
-                "Style: sleek high-end editorial 3D glassmorphic concept art on deep midnight navy with dramatic studio lighting (like a Wired or MIT Tech Review cover). Avoid computer screens, monitors, or labeled boxes. "
+                "Write a concrete, recognizable editorial illustration prompt (like Stripe Press, The Economist, or MIT Tech Review) "
+                "that visually represents the specific technical concept in this AI post using tangible objects and clear visual metaphors "
+                "(e.g., modular interlocking blocks for agent stacks, a steel vault and laser grid for AI security, an architect blueprint with a magnifying lens for evaluation, or illuminated library shelves for RAG). "
+                "Avoid generic abstract glowing crystals, floating polygons, or random sci-fi spheres. "
                 "STRICT RULE: Explicitly include 'no text, no words, no letters, no watermarks'."
             ),
             user_prompt=post_text[:900],

@@ -190,16 +190,12 @@ def run_pipeline(dry_run: bool = False, trigger_source: str = "cli", category_ov
                 final_text = f"{final_text}\n\nCurated by Md Aman Alam • {settings.linkedin_profile_url}"
             post_embedding = dedup.embed_text(final_text)
 
-            fetched_image = None
-            if category["name"] == "Frontier AI Model Releases":
-                fetched_image = fetch_article_og_image(chosen_source.url)
+            fetched_image = fetch_article_og_image(chosen_source.url)
             try:
                 if not fetched_image:
                     fetched_image = CloudflareImageGenerator().generate(final_text, category_name=category["name"], headline=draft.hook, router=generator.router)
             except Exception as img_exc:
                 logger.warning("Cloudflare FLUX failed (%s); falling back to TakeawayCard.", img_exc)
-            if not fetched_image and not is_release:
-                fetched_image = fetch_article_og_image(chosen_source.url)
             if not fetched_image:
                 fetched_image = TakeawayCardGenerator().render(category["name"], draft)
             image_bytes = fetched_image[0] if fetched_image else None
