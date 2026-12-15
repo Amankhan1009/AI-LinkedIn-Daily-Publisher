@@ -58,7 +58,7 @@ class TakeawayCardGenerator:
 
         # Headline (hook)
         y = 138
-                clean_text = lambda s: s.replace("‑", "-").replace("–", "-").replace("—", "-").replace("’", "'").replace("‘", "'").replace("“", "\"").replace("”", "\"")
+        clean_text = lambda s: s.replace("‑", "-").replace("–", "-").replace("—", "-").replace("’", "'").replace("‘", "'").replace("“", "\"").replace("”", "\"")
         for line in textwrap.wrap(clean_text(draft.hook.strip()), width=48)[:3]:
             draw.text((84, y), line, font=font_title, fill="#F8FAFC")
             y += 44

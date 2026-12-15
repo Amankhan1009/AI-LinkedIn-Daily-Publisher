@@ -76,7 +76,7 @@ class CloudflareImageGenerator:
         draw.text((70, 548), badge, font=font_badge, fill="#0B1120")
 
         y = 598
-                clean_text = lambda s: s.replace("‑", "-").replace("–", "-").replace("—", "-").replace("’", "'").replace("‘", "'").replace("“", "\"").replace("”", "\"")
+        clean_text = lambda s: s.replace("‑", "-").replace("–", "-").replace("—", "-").replace("’", "'").replace("‘", "'").replace("“", "\"").replace("”", "\"")
         for line in textwrap.wrap(clean_text(headline.strip()), width=54)[:3]:
             draw.text((56, y), line, font=font_title, fill="#F8FAFC")
             y += 44
