@@ -11,7 +11,7 @@
 [![Cost](https://img.shields.io/badge/Monthly%20Cost-%240%2Fmonth-brightgreen)](#-tech-stack-0month)
 [![LinkedIn Page](https://img.shields.io/badge/LinkedIn-AI%20Engineering%20Digest-0A66C2?logo=linkedin&logoColor=white)](https://www.linkedin.com/company/145603966/)
 
-**Live Page:** [AI Engineering Digest on LinkedIn](https://www.linkedin.com/company/145603966/) · **Built by:** [Md Aman Alam](https://www.linkedin.com/in/md-aman-alam-a04552289/)
+**Live Page:** [AI Engineering Digest on LinkedIn](https://www.linkedin.com/company/145603966/) · **Live Dashboard:** [Streamlit App](https://ai-linkedin-daily-publisher.streamlit.app) · **Built by:** [Md Aman Alam](https://www.linkedin.com/in/md-aman-alam-a04552289/)
 
 </div>
 
