@@ -1,5 +1,15 @@
 # Changelog
 
+## [2026-12-27] — Original Editorial Blueprint Infographics & Writer Polish
+- **Changed:** Added `src/publishing/infographic_generator.py` (`InfographicSpec` + original HTML/CSS + SVG template + 4 pillar accent palettes + Playwright Chromium / local Chrome `2×` Retina renderer), wired as primary non-release visual in `src/main.py`, tightened anti-overclaim grounding rules & mobile font sizes, sharpened `WRITER_SYSTEM_PROMPT`, added optional `[infographic]` extra in `pyproject.toml`, added Playwright Chromium install to `.github/workflows/daily_publish.yml`, and added HTML-escaping/branding unit test (`22 passed`).
+- **Why:** Replace generic abstract AI artwork with original, grounded, save-worthy editorial blueprint infographics branded to `AI Engineering Digest • Curated by Md Aman Alam` while keeping the Docker image slim.
+- **Files Affected:** `src/publishing/infographic_generator.py`, `src/main.py`, `src/generation/prompts.py`, `pyproject.toml`, `.github/workflows/daily_publish.yml`, `tests/test_publishing.py`, `README.md`, `docs/*`
+
+## [2026-12-20] — Exact Scheduling, Trusted Domains & Docker CI/CD
+- **Changed:** Switched scheduling exclusively to `cron-job.org` (`workflow_dispatch` at 09:00 AM IST Mon/Wed/Fri), removed duplicate GitHub `schedule:` cron, restored `20 hours` publish cooldown, added `TRUSTED_AI_DOMAINS` allowlist, added `flux-1-schnell` + Unicode punctuation fixes + Telegram live publish alert with link, added `.dockerignore`, multi-stage non-root `Dockerfile`, and `.github/workflows/docker_ci.yml` pushing `:latest` + SHA tags to Docker Hub, and recorded live Streamlit URL (`https://ai-linkedin-daily-publisher.streamlit.app`).
+- **Why:** Eliminate 16-hour GitHub cron delays and duplicate same-day posts, enforce authoritative sources, add DevSecOps container CI, and improve observability.
+- **Files Affected:** `.github/workflows/daily_publish.yml`, `.github/workflows/docker_ci.yml`, `Dockerfile`, `.dockerignore`, `src/main.py`, `src/publishing/ai_image_generator.py`, `src/publishing/card_generator.py`, `README.md`, `docs/*`
+
 ## [2026-12-13] — Milestone 8 Verified (Streamlit Dashboard)
 - **Changed:** Added `dashboard/app.py` and `dashboard/requirements.txt`; verified live against Neon PostgreSQL on `http://localhost:8501`.
 - **Why:** Provide a visual monitoring UI for post history, Critic scores, AI category rotation, and pipeline run logs.

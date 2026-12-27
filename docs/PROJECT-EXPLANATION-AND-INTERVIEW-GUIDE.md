@@ -12,7 +12,7 @@
 I built an autonomous AI publishing system that runs on a schedule (**Monday, Wednesday, and Friday at 9:00 AM IST**) at **\$0/month**. Every run, it searches the web and research papers for fresh AI news, checks its memory so it never repeats an old topic, writes a clean LinkedIn post, gets a *second* AI model to fact-check it, creates or fetches a visual image, publishes it to my LinkedIn Page (**AI Engineering Digest**), and sends me a Telegram notification with the live link — plus a web dashboard to monitor everything.
 
 ### Technical Summary
-It is a **production-grade, event-driven Python pipeline** orchestrated by **GitHub Actions** (`test → publish → notify`), backed by **Neon Serverless PostgreSQL + `pgvector`** (768-dim HNSW cosine similarity deduplication). It uses a **multi-provider LLM router** (`gemini-3.5-flash-lite` primary + Groq `openai/gpt-oss-120b` fallback) with **Pydantic structured outputs**, a **cross-model Critic quality gate** for anti-hallucination, **Cloudflare Workers AI (`@cf/leonardo/lucid-origin`) + Pillow** for image generation, **FastAPI on Render** for OAuth & dynamic PNG card serving, **Buffer GraphQL API** for LinkedIn Page publishing, **Telegram Bot API** for observability, and a **Streamlit** monitoring dashboard.
+It is a **production-grade, event-driven Python pipeline** orchestrated by **`cron-job.org` + GitHub Actions** (`test → publish → notify`) alongside a separate **Docker CI** workflow (multi-stage non-root image pushed to Docker Hub). Backed by **Neon Serverless PostgreSQL + `pgvector`** (768-dim HNSW cosine similarity deduplication), it uses a **multi-provider LLM router** (`gemini-3.5-flash-lite` primary + Groq `openai/gpt-oss-120b` fallback) with **Pydantic structured outputs**, a **cross-model Critic quality gate**, an **original HTML/CSS + SVG + Playwright Chromium infographic generator** (with Cloudflare `lucid-origin` → `flux-1-schnell` + Pillow fallbacks), **FastAPI on Render** for OAuth & PNG hosting, **Buffer GraphQL API** for LinkedIn Page publishing, **Telegram Bot API** for observability, and a live **Streamlit** dashboard (`https://ai-linkedin-daily-publisher.streamlit.app`).
 
 ---
 
@@ -30,20 +30,20 @@ It is a **production-grade, event-driven Python pipeline** orchestrated by **Git
 
 ```mermaid
 flowchart TD
-    A["GitHub Actions Cron<br/>(Mon/Wed/Fri 09:00 IST / 03:30 UTC)"] --> B["Job 1: pytest -v<br/>(21 Unit Tests)"]
-    B --> C["Job 2: src/main.py<br/>IST Weekday Guard"]
+    A["cron-job.org<br/>(Mon/Wed/Fri 09:00 IST)"] --> B["GitHub Actions Job 1:<br/>pytest -v (22 Unit Tests)"]
+    B --> C["Job 2: src/main.py<br/>20h Publish Cooldown"]
     C --> D["Category & Format Selector<br/>(20 AI Categories + 9 Formats)"]
-    D --> E["Live Research<br/>Tavily Search + arXiv Atom API"]
+    D --> E["Live Research<br/>Tavily TRUSTED_AI_DOMAINS + arXiv"]
     E --> F["Semantic Deduplication<br/>gemini-embedding-001 + Neon pgvector"]
     F --> G["Content Generator<br/>Gemini 3.5 Flash-Lite / Groq GPT-OSS-120B"]
     G --> H["Quality & Anti-Hallucination Gate<br/>Deterministic Checks + Cross-Model Critic"]
     H -->|Rejected: max 2 revisions| G
-    H -->|Approved| I["Visual Asset Pipeline<br/>og:image -> Cloudflare Lucid Origin -> Pillow Card"]
+    H -->|Approved| I["Visual Asset Pipeline<br/>HTML/CSS + Playwright Infographic -> Cloudflare -> Pillow"]
     I --> J["Save PNG to Neon post_cards<br/>Wake Render /health -> /cards/id.png"]
     J --> K["Publish via Buffer GraphQL<br/>(AI Engineering Digest LinkedIn Page)"]
     K --> L["Persist Post + Run Logs to Neon DB"]
     L --> M["Telegram Bot Alert<br/>(Category, Score, Hook, Live Link)"]
-    L --> N["Streamlit Monitoring Dashboard<br/>(dashboard/app.py)"]
+    L --> N["Streamlit Monitoring Dashboard<br/>(ai-linkedin-daily-publisher.streamlit.app)"]
 ```
 
 ---
