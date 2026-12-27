@@ -15,6 +15,7 @@ from src.generation.quality_gate import QualityGate
 from pathlib import Path
 from src.publishing.ai_image_generator import CloudflareImageGenerator, fetch_article_og_image
 from src.publishing.card_generator import TakeawayCardGenerator
+from src.publishing.infographic_generator import InfographicGenerator
 from src.publishing.buffer_client import BufferPublisher
 from src.publishing.linkedin_client import LinkedInPublisher
 from src.research.arxiv_client import fetch_recent_papers
@@ -191,11 +192,16 @@ def run_pipeline(dry_run: bool = False, trigger_source: str = "cli", category_ov
             post_embedding = dedup.embed_text(final_text)
 
             fetched_image = fetch_article_og_image(chosen_source.url) if is_release else None
-            try:
-                if not fetched_image:
+            if not fetched_image:
+                try:
+                    fetched_image = InfographicGenerator(router=generator.router).render(category["name"], draft, final_text)
+                except Exception as info_exc:
+                    logger.warning("InfographicGenerator failed (%s); falling back to Cloudflare.", info_exc)
+            if not fetched_image:
+                try:
                     fetched_image = CloudflareImageGenerator().generate(final_text, category_name=category["name"], headline=draft.hook, router=generator.router)
-            except Exception as img_exc:
-                logger.warning("Cloudflare FLUX failed (%s); falling back to TakeawayCard.", img_exc)
+                except Exception as img_exc:
+                    logger.warning("Cloudflare FLUX failed (%s); falling back to TakeawayCard.", img_exc)
             if not fetched_image:
                 fetched_image = TakeawayCardGenerator().render(category["name"], draft)
             image_bytes = fetched_image[0] if fetched_image else None

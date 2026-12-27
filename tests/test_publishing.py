@@ -106,3 +106,51 @@ def test_buffer_publisher_publishes_successfully() -> None:
         post_id = BufferPublisher(api_key="buf-key", channel_id="chan-1").publish_post("Hello Page!")
 
     assert post_id == "buf-123"
+
+
+def test_infographic_html_escapes_and_brands() -> None:
+    from src.publishing.infographic_generator import (
+        ComparisonPoint,
+        FlowStep,
+        InfographicSpec,
+        PlaybookColumn,
+        PlaybookItem,
+        render_infographic_html,
+    )
+
+    spec = InfographicSpec(
+        kicker="ARCHITECTURE",
+        title_main="Vector",
+        title_accent="RAG",
+        lead="Retrieve grounded context safely before calling an LLM <script>alert(1)</script>.",
+        meta_pills=["pgvector HNSW", "Hybrid Search", "Zero Hallucinations"],
+        topology_title="RAG TOPOLOGY",
+        topology_badge="GROUNDED",
+        topology_left=["Docs", "APIs", "PDFs"],
+        topology_center="RAG",
+        topology_center_sub="RETRIEVAL",
+        topology_right=["Prompt", "LLM", "Answer"],
+        topology_footer_left="Chunk -> Embed",
+        topology_footer_right="Top-K cosine match",
+        flow_heading="LIFECYCLE",
+        flow_steps=[FlowStep(title=f"Step {i}", description="Runs cleanly", tag=f"s{i}") for i in range(1, 5)],
+        compare_heading="BEFORE VS AFTER",
+        before_title="Without RAG",
+        before_badge="Stale",
+        before_points=[ComparisonPoint(label="Guessing", detail="Hallucinates facts") for _ in range(3)],
+        after_title="With RAG",
+        after_badge="Grounded",
+        after_points=[ComparisonPoint(label="Cited", detail="Uses live docs") for _ in range(3)],
+        playbook_heading="PLAYBOOK",
+        playbook_columns=[
+            PlaybookColumn(title=f"Col {i}", items=[PlaybookItem(label="Check", detail="Verify") for _ in range(3)])
+            for i in range(1, 4)
+        ],
+        key_takeaway="Ground every answer in retrieved evidence.",
+    )
+    doc = render_infographic_html("Retrieval-Augmented Generation (RAG)", spec)
+    assert "AI Engineering Digest" in doc
+    assert "Curated by Md Aman Alam" in doc
+    assert "<script>" not in doc
+    assert "&lt;script&gt;" in doc
+    assert "Retrieval-Augmented Generation (RAG)" in doc

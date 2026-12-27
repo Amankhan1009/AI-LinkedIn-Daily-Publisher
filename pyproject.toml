@@ -26,6 +26,9 @@ dependencies = [
 dev = [
     "pytest>=8.3.0",
 ]
+infographic = [
+    "playwright>=1.49.0",
+]
 
 [tool.setuptools.packages.find]
 where = ["."]
